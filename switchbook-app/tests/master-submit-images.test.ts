@@ -49,6 +49,8 @@ function database(sourceImages: any[], options: { rehostFails?: boolean } = {}) 
       findFirst: async ({ where }: any) => images.find(image => Object.entries(where).every(([key, value]) => image[key] === value)) || null
     }
   }
+  db.$executeRawUnsafe = async () => 0
+  db.$transaction = async (callback: any) => callback(db)
   const dependencies: Record<string, unknown> = {
     '@/lib/auth': { auth: async () => ({ user: { id: 'owner-1' } }) },
     '@/lib/prisma': { prisma: db },

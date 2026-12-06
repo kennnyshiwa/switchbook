@@ -1,3 +1,4 @@
+import { resolveCanonicalMaster } from '@/lib/catalog-lifecycle'
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -12,7 +13,10 @@ export async function GET(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const { id } = await params
+    const { id: requestedId } = await params
+    const canonical = await resolveCanonicalMaster(prisma, requestedId)
+    if (!canonical) return NextResponse.json({ error: 'Master switch not found' }, { status: 404 })
+    const id = canonical.id
 
     // Fetch the master switch with all its edit history
     const masterSwitch = await prisma.masterSwitch.findUnique({

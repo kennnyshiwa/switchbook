@@ -1,3 +1,4 @@
+import { activeCatalogWhere, catalogWriteConflict } from '@/lib/catalog-lifecycle'
 import { ForceCurveMappingState, Prisma, PrismaClient, SwitchTechnology } from '@prisma/client'
 import { FORCE_CURVE_SOURCE } from '@/lib/force-curves'
 
@@ -169,7 +170,7 @@ export async function resolveUniqueCatalogMaster(db: any, entry: CompatibleEntry
   const retroVariant=retroFamilyVariant(entry.displayName,RETRO_FAMILY_SOURCE_PREFIX)
   const anchor=bsunAgarwoodMeasurementSuffix(entry) ? 'agarwood' : [...(retroVariant||required)].sort((a,b)=>b.length-a.length||a.localeCompare(b))[0]
   if(!anchor) return {uniqueMasterId:null,knownManufacturers,compatibleMasters:[],reason:'Catalog product identity is empty.'}
-  const candidates:CompatibleMaster[]=await db.masterSwitch.findMany({where:{status:'APPROVED',name:{contains:anchor,mode:'insensitive'}},select:{id:true,name:true,manufacturer:true,technology:true},orderBy:{id:'asc'},take:COMPATIBILITY_CANDIDATE_LIMIT+1})
+  const candidates:CompatibleMaster[]=await db.masterSwitch.findMany({where:{...activeCatalogWhere,status:'APPROVED',name:{contains:anchor,mode:'insensitive'}},select:{id:true,name:true,manufacturer:true,technology:true},orderBy:{id:'asc'},take:COMPATIBILITY_CANDIDATE_LIMIT+1})
   if(candidates.length>COMPATIBILITY_CANDIDATE_LIMIT) return {uniqueMasterId:null,knownManufacturers,compatibleMasters:[],reason:`Product identity is too broad: more than ${COMPATIBILITY_CANDIDATE_LIMIT} approved MasterSwitch records contain anchor [${anchor}]. Refine canonical identity.`}
   const compatibleMasters=candidates.filter(master=>catalogMasterCompatibility(master,entry,knownManufacturers).compatible)
   const uniqueMasterId=compatibleMasters.length===1?compatibleMasters[0].id:null
@@ -261,6 +262,7 @@ export async function deferForceCurveReviews(input:{reviewIds:string[];reason?:s
   const unique=[...new Set(input.reviewIds)]
   if (!unique.length || unique.length>100) throw new Error('INVALID_REVIEW_SELECTION')
   return db.$transaction(async tx => {
+    await tx.$executeRawUnsafe("SELECT pg_advisory_xact_lock_shared(hashtext('switchbook_partner_lifecycle'))")
     const reviews=await tx.forceCurveReviewCase.findMany({where:{id:{in:unique}}})
     if(reviews.length!==unique.length) throw new Error('OPEN_REVIEW_REQUIRED')
     if(reviews.some(isAttachedReview)) throw new Error('ATTACHED_REVIEW_IMMUTABLE')
@@ -277,6 +279,8 @@ export type ForceCurveCompatibilityOverride = { acknowledged: true; reason: stri
 export async function linkSourceReviewGroup(input:{reviewIds:string[];masterSwitchId:string;catalogEntryId:string;actorId:string;compatibilityOverride?:ForceCurveCompatibilityOverride},db:Db) {
   const unique=[...new Set(input.reviewIds)];if(!unique.length||unique.length>100) throw new Error('INVALID_REVIEW_SELECTION')
   return db.$transaction(async tx=>{
+    await tx.$executeRawUnsafe("SELECT pg_advisory_xact_lock_shared(hashtext('switchbook_partner_lifecycle'))")
+    if (await catalogWriteConflict(tx,input.masterSwitchId)) throw new Error('APPROVED_MASTER_REQUIRED')
     await tx.$queryRaw`SELECT id FROM "ForceCurveReviewCase" WHERE id IN (${Prisma.join(unique)}) FOR UPDATE`
     await tx.$queryRaw`SELECT id FROM "MasterSwitch" WHERE id = ${input.masterSwitchId} FOR UPDATE`
     const [rows,master,candidate]=await Promise.all([
@@ -361,6 +365,7 @@ export async function bulkApproveForceCurveReviews(input:{reviewIds:string[];cat
   const unique=[...new Set(input.reviewIds)]
   if (!unique.length || unique.length>100) throw new Error('INVALID_REVIEW_SELECTION')
   return db.$transaction(async tx => {
+    await tx.$executeRawUnsafe("SELECT pg_advisory_xact_lock_shared(hashtext('switchbook_partner_lifecycle'))")
     await tx.$queryRaw`SELECT id FROM "ForceCurveReviewCase" WHERE id IN (${Prisma.join(unique)}) FOR UPDATE`
     const rows=await tx.forceCurveReviewCase.findMany({where:{id:{in:unique}},include:{masterSwitch:true}})
     const candidate=await tx.forceCurveCatalogEntry.findUnique({where:{id:input.catalogEntryId}})
@@ -369,6 +374,7 @@ export async function bulkApproveForceCurveReviews(input:{reviewIds:string[];cat
     if(!candidate?.exists || candidate.source!==FORCE_CURVE_SOURCE) throw new Error('OPEN_REVIEW_REQUIRED')
     const resolution=candidate?await resolveUniqueCatalogMaster(tx,candidate):null
     const masterIds=new Set(rows.flatMap(r=>r.masterSwitchId?[r.masterSwitchId]:[]))
+    for (const masterId of masterIds) if (await catalogWriteConflict(tx,masterId)) throw new Error('APPROVED_MASTER_REQUIRED')
     if(masterIds.size!==1 || !resolution || rows.some(r=>!SOURCE_REVIEW_KINDS.includes(r.kind as typeof SOURCE_REVIEW_KINDS[number]) || !r.masterSwitch || candidateIds(r.payload).length!==1 || !candidateIds(r.payload).includes(candidate.id) || !resolvedCatalogMasterCompatibility(r.masterSwitch,candidate,resolution).compatible)) throw new Error('UNSAFE_BULK_APPROVAL')
     if(rows.every(r=>r.status==='RESOLVED'&&r.resolution==='MANUALLY_APPROVED')) {
       const masterSwitchId=rows[0].masterSwitchId!
@@ -395,11 +401,13 @@ export async function bulkApproveForceCurveReviews(input:{reviewIds:string[];cat
 export async function resolveNoMatchGroup(input:{reviewIds:string[];actorId:string;reason?:string},db:Db) {
   const unique=[...new Set(input.reviewIds)]; if(!unique.length||unique.length>100) throw new Error('INVALID_REVIEW_SELECTION')
   return db.$transaction(async tx=>{
+    await tx.$executeRawUnsafe("SELECT pg_advisory_xact_lock_shared(hashtext('switchbook_partner_lifecycle'))")
     await tx.$queryRaw`SELECT id FROM "ForceCurveReviewCase" WHERE id IN (${Prisma.join(unique)}) FOR UPDATE`
     const rows=await tx.forceCurveReviewCase.findMany({where:{id:{in:unique}},include:{masterSwitch:true}})
     if(rows.length!==unique.length) throw new Error('OPEN_REVIEW_REQUIRED')
     if(rows.some(isAttachedReview)) throw new Error('ATTACHED_REVIEW_IMMUTABLE')
     const masterIds=new Set(rows.flatMap(r=>r.masterSwitchId?[r.masterSwitchId]:[]))
+    for (const masterId of masterIds) if (await catalogWriteConflict(tx,masterId)) throw new Error('APPROVED_MASTER_REQUIRED')
     if(masterIds.size!==1) throw new Error('UNSAFE_GROUP_NO_MATCH')
     const masterSwitchId=rows[0].masterSwitchId!
     if(rows.every(r=>r.status==='RESOLVED'&&r.resolution==='NO_MATCH')) return {resolved:rows.length,replayed:true,masterSwitchId}
@@ -414,6 +422,8 @@ export async function resolveNoMatchGroup(input:{reviewIds:string[];actorId:stri
 
 export async function linkSourceReview(input: { reviewId: string; masterSwitchId: string; catalogEntryId: string; actorId: string }, db: Db) {
   return db.$transaction(async tx => {
+    await tx.$executeRawUnsafe("SELECT pg_advisory_xact_lock_shared(hashtext('switchbook_partner_lifecycle'))")
+    if (await catalogWriteConflict(tx,input.masterSwitchId)) throw new Error('APPROVED_MASTER_REQUIRED')
     await tx.$queryRaw`SELECT id FROM "ForceCurveReviewCase" WHERE id = ${input.reviewId} FOR UPDATE`
     const review = await tx.forceCurveReviewCase.findUnique({ where: { id: input.reviewId } })
     if (!review) throw new Error('OPEN_SOURCE_REVIEW_REQUIRED')
@@ -451,6 +461,7 @@ export async function linkSourceReview(input: { reviewId: string; masterSwitchId
 export async function verifyReviewMetadata(input: { reviewId: string; catalogEntryId: string; manufacturer: string; technology: SwitchTechnology; actorId: string }, db: Db) {
   if (!input.manufacturer.trim() || !TECHNOLOGIES.includes(input.technology)) throw new Error('VERIFIED_METADATA_REQUIRED')
   return db.$transaction(async tx => {
+    await tx.$executeRawUnsafe("SELECT pg_advisory_xact_lock_shared(hashtext('switchbook_partner_lifecycle'))")
     await tx.$queryRaw`SELECT id FROM "ForceCurveReviewCase" WHERE id = ${input.reviewId} FOR UPDATE`
     const review = await tx.forceCurveReviewCase.findUnique({ where: { id: input.reviewId }, include: { masterSwitch: true } })
     const entry = await tx.forceCurveCatalogEntry.findUnique({ where: { id: input.catalogEntryId } })
@@ -469,12 +480,14 @@ export async function verifyReviewMetadata(input: { reviewId: string; catalogEnt
 
 export async function resolveForceCurveReview(input: { reviewId: string; resolution: Extract<ForceCurveMappingState, 'MANUALLY_APPROVED'|'REJECTED'|'NO_MATCH'>; catalogEntryId?: string; reason?: string; actorId: string }, db: Db) {
   return db.$transaction(async tx => {
+    await tx.$executeRawUnsafe("SELECT pg_advisory_xact_lock_shared(hashtext('switchbook_partner_lifecycle'))")
     await tx.$queryRaw`SELECT id FROM "ForceCurveReviewCase" WHERE id = ${input.reviewId} FOR UPDATE`
     const review = await tx.forceCurveReviewCase.findUnique({ where: { id: input.reviewId }, include: { masterSwitch: true } })
     if (!review) throw new Error('OPEN_REVIEW_REQUIRED')
     if (isAttachedReview(review)) throw new Error('ATTACHED_REVIEW_IMMUTABLE')
     if (review.status !== 'OPEN') throw new Error('OPEN_REVIEW_REQUIRED')
     if (!review.masterSwitchId || !review.masterSwitch) throw new Error('LINKED_MASTER_REQUIRED')
+    if (await catalogWriteConflict(tx,review.masterSwitchId)) throw new Error('APPROVED_MASTER_REQUIRED')
     const targetId = input.catalogEntryId || review.catalogEntryId || undefined
     const candidate = targetId ? await tx.forceCurveCatalogEntry.findUnique({ where: { id: targetId } }) : null
     if (input.resolution !== 'NO_MATCH') {

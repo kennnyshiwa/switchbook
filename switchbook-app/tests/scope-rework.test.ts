@@ -50,6 +50,8 @@ function fixture(linked = false) {
       create: async ({ data }: any) => { writes.push(data); row = { ...data, id: 'fresh-switch', primaryImageId: null, images: withImages(data.images?.create ?? []) }; return { ...row } },
       update: async ({ data }: any) => { writes.push(data); const { images, ...scalar } = data; Object.assign(row, Object.fromEntries(Object.entries(scalar).filter(([, v]) => v !== undefined))); if (images?.create) row.images = withImages(images.create); return { ...row } },
     },
+    $executeRawUnsafe: async () => 0,
+    masterSwitchLifecycle: { findUnique: async () => null },
     masterSwitch: { findUnique: async () => master, findFirst: async () => master, update: async ({ data }: any) => { masterWrites.push(data); return master }, count: async () => 0 },
     masterSwitchView: { findFirst: async () => ({ id: 'view' }) },
     switchImage: {
@@ -331,7 +333,9 @@ for (const owner of ['gallery', 'legacy', 'master', 'own-legacy']) {
         if (owner === 'own-legacy') return where?.id?.not === 'owned' ? [] : [{ imageUrl: alias }]
         return owner === 'legacy' ? [{ imageUrl: alias }] : []
       } },
-      masterSwitch: { count: async () => 0, findMany: async () => owner === 'master' ? [{ imageUrl: alias }] : [] },
+      $executeRawUnsafe: async () => 0,
+    masterSwitchLifecycle: { findUnique: async () => null },
+    masterSwitch: { count: async () => 0, findMany: async () => owner === 'master' ? [{ imageUrl: alias }] : [] },
     }
     const r = await route('src/app/api/switches/[id]/images/route.ts', db, { '@/lib/local-storage': { deleteFile: async (path: string) => { fileDeletes.push(path) } } })
     assert.equal((await r.DELETE(new Request('http://localhost/api/switches/owned/images?imageId=image'), params)).status, 200)

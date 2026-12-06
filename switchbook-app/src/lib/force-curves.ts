@@ -1,3 +1,4 @@
+import { activeCatalogWhere } from '@/lib/catalog-lifecycle'
 import { ForceCurveMappingState, Prisma, SwitchTechnology } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 
@@ -219,7 +220,7 @@ export async function syncForceCurveCatalog(revision: string, entries: CatalogIn
       groups.set(key, [...(groups.get(key) || []), entry])
     }
     const [masters, manufacturers] = await Promise.all([
-      prisma.masterSwitch.findMany({ where: { status: 'APPROVED' }, select: { id: true, name: true, manufacturer: true, technology: true } }),
+      prisma.masterSwitch.findMany({ where: { ...activeCatalogWhere, status: 'APPROVED' }, select: { id: true, name: true, manufacturer: true, technology: true } }),
       prisma.manufacturer.findMany({ where: { verified: true }, select: { name: true, aliases: true } }),
     ])
     const decisions = await prisma.forceCurveMapping.findMany({ select: { masterSwitchId: true, catalogEntryId: true, state: true, provenance: true } })
@@ -283,12 +284,13 @@ export async function syncForceCurveCatalog(revision: string, entries: CatalogIn
     }
     if (options.failAfterReconcileChunks === 0) throw new Error('Injected pre-publish interruption')
     run = await prisma.$transaction(async tx => {
+      await pruneRetiredForceCurveStage(tx, run.id)
       await tx.$executeRaw`INSERT INTO "ForceCurveMapping" ("id", "masterSwitchId", "catalogEntryId", "state", "confidence", "provenance", "createdAt", "updatedAt") SELECT s."id", s."masterSwitchId", s."catalogEntryId", 'AUTO_APPROVED'::"ForceCurveMappingState", s."confidence", s."provenance", NOW(), NOW() FROM "ForceCurveSyncStage" s WHERE s."runId" = ${run.id} AND s."outputType" = 'MAPPING' ON CONFLICT ("masterSwitchId", "catalogEntryId") DO NOTHING`
       await tx.$executeRaw`UPDATE "ForceCurveMapping" m SET "state" = 'AUTO_APPROVED'::"ForceCurveMappingState", "updatedAt" = NOW() WHERE m."state" = 'REVIEW_REQUIRED'::"ForceCurveMappingState" AND EXISTS (SELECT 1 FROM "ForceCurveSyncStage" s WHERE s."runId" = ${run.id} AND s."outputType" = 'MAPPING' AND s."masterSwitchId" = m."masterSwitchId" AND s."catalogEntryId" = m."catalogEntryId")`
       await tx.$executeRaw`INSERT INTO "ForceCurveReviewCase" ("id", "masterSwitchId", "catalogEntryId", "kind", "status", "reason", "payload", "createdAt", "updatedAt") SELECT s."id", s."masterSwitchId", s."catalogEntryId", s."reviewKind", 'OPEN'::"ForceCurveReviewStatus", s."reason", s."payload", NOW(), NOW() FROM "ForceCurveSyncStage" s WHERE s."runId" = ${run.id} AND s."outputType" = 'REVIEW' AND NOT EXISTS (SELECT 1 FROM "ForceCurveReviewCase" r WHERE r."status" = 'OPEN'::"ForceCurveReviewStatus" AND r."kind" = s."reviewKind" AND r."catalogEntryId" = s."catalogEntryId" AND r."masterSwitchId" IS NOT DISTINCT FROM s."masterSwitchId") ON CONFLICT ("id") DO NOTHING`
       await tx.$executeRaw`UPDATE "ForceCurveReviewCase" r SET "status" = 'RESOLVED'::"ForceCurveReviewStatus", "resolution" = 'AUTO_APPROVED'::"ForceCurveMappingState", "resolvedAt" = NOW(), "reason" = 'Automatically resolved by exact path identity rule', "updatedAt" = NOW() WHERE r."status" = 'OPEN'::"ForceCurveReviewStatus" AND r."kind" IN ('SOURCE_UNVERIFIED', 'SOURCE_NONSTANDARD') AND EXISTS (SELECT 1 FROM "ForceCurveSyncStage" s WHERE s."runId" = ${run.id} AND s."outputType" = 'MAPPING' AND s."catalogEntryId" = r."catalogEntryId")`
       await tx.forceCurveReviewCase.updateMany({ where: { kind: 'UNMATCHED', status: 'OPEN', createdAt: { lt: run.startedAt } }, data: { status: 'RESOLVED', resolution: 'NO_MATCH', resolvedAt: new Date(), reason: 'Reconciled: superseded by source-centric catalog review' } })
-      const peach = await tx.masterSwitch.findUnique({ where: { id: 'cmqo21sm103vknu3vh0tjs75x' }, select: { id: true } })
+      const peach = await tx.masterSwitch.findFirst({ where: { ...activeCatalogWhere, status: 'APPROVED', id: 'cmqo21sm103vknu3vh0tjs75x' }, select: { id: true } })
       if (peach && !await tx.forceCurveMapping.findFirst({ where: { masterSwitchId: peach.id, state: 'NO_MATCH' } })) await tx.forceCurveMapping.create({ data: { masterSwitchId: peach.id, noMatchKey: peach.id, state: 'NO_MATCH', provenance: 'regression-guard', reason: 'No verified KTT Peach Blossom curve' } })
       const [afterCount, reviewCount] = await Promise.all([
         tx.forceCurveCatalogEntry.count({ where: { source: FORCE_CURVE_SOURCE, exists: true } }),
@@ -302,6 +304,22 @@ export async function syncForceCurveCatalog(revision: string, entries: CatalogIn
       await tx.forceCurveSyncRun.update({ where: { id: run.id }, data: { status: 'FAILED', errorCount: { increment: 1 }, errors: [...prior, { message: error instanceof Error ? error.message : String(error), cursor: current.cursor }] as Prisma.InputJsonValue } })
     }); throw error
   }
+}
+
+/** Publication is a lifecycle-protected transaction. A run may have staged
+ * rows before a merge, so revalidate under the shared lock before any upsert.
+ * Source-level reviews without a master reference remain valid.
+ */
+export async function pruneRetiredForceCurveStage(tx: Prisma.TransactionClient, runId: string) {
+  await tx.$executeRawUnsafe("SELECT pg_advisory_xact_lock_shared(hashtext('switchbook_partner_lifecycle'))")
+  await tx.$executeRaw`DELETE FROM "ForceCurveSyncStage" s
+    WHERE s."runId" = ${runId} AND s."masterSwitchId" IS NOT NULL
+      AND NOT EXISTS (
+        SELECT 1 FROM "MasterSwitch" m
+        LEFT JOIN "MasterSwitchLifecycle" l ON l."masterSwitchId" = m."id"
+        WHERE m."id" = s."masterSwitchId" AND m."status" = 'APPROVED'::"MasterSwitchStatus"
+          AND (l."status" IS NULL OR l."status" = 'ACTIVE'::"CatalogRecordStatus")
+      )`
 }
 
 type ForceCurveTx = Prisma.TransactionClient

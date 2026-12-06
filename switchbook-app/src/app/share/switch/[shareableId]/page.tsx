@@ -1,3 +1,5 @@
+import { resolveCanonicalMaster } from '@/lib/catalog-lifecycle'
+import { permanentRedirect } from 'next/navigation'
 import { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
 import ShareMasterSwitchPageClient from './page-client'
@@ -7,7 +9,10 @@ interface Props {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { shareableId } = await params
+  const { shareableId: requestedShareableId } = await params
+  const original = await prisma.masterSwitch.findUnique({ where: { shareableId: requestedShareableId }, select: { id: true } })
+  const canonical = original && await resolveCanonicalMaster(prisma, original.id)
+  const shareableId = canonical?.shareableId || requestedShareableId
 
   try {
     const masterSwitch = await prisma.masterSwitch.findFirst({
@@ -71,6 +76,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default function ShareMasterSwitchPage() {
+export default async function ShareMasterSwitchPage({ params }: Props) {
+  const { shareableId } = await params
+  const original = await prisma.masterSwitch.findUnique({ where: { shareableId }, select: { id: true } })
+  const canonical = original && await resolveCanonicalMaster(prisma, original.id)
+  if (canonical && canonical.id !== original?.id) permanentRedirect(`/switches/${canonical.id}`)
   return <ShareMasterSwitchPageClient />
 }

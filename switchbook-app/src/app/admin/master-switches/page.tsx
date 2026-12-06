@@ -194,13 +194,13 @@ export default function AdminMasterSwitchesPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-4 py-8 [overflow-wrap:anywhere]">
       <div className="mb-8">
-        <div className="flex justify-between items-center">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Master Switch Management</h1>
           <Link
             href="/admin"
-            className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+            className="inline-flex min-h-11 shrink-0 items-center self-start text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
           >
             ← Back to Admin
           </Link>
@@ -210,10 +210,10 @@ export default function AdminMasterSwitchesPage() {
       {/* Tab Navigation */}
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow mb-6">
         <div className="border-b border-gray-200 dark:border-gray-700">
-          <nav className="-mb-px flex">
+          <nav aria-label="Submission type" className="-mb-px grid grid-cols-2 sm:flex">
             <button
               onClick={() => setActiveTab('submissions')}
-              className={`py-2 px-6 border-b-2 font-medium text-sm ${
+              className={`flex min-h-11 min-w-0 flex-wrap items-center justify-center gap-1 px-2 py-2 sm:px-6 border-b-2 font-medium text-sm ${
                 activeTab === 'submissions'
                   ? 'border-purple-500 text-purple-600 dark:text-purple-400'
                   : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300'
@@ -221,14 +221,14 @@ export default function AdminMasterSwitchesPage() {
             >
               New Submissions
               {submissions.filter(s => s.status === 'PENDING').length > 0 && (
-                <span className="ml-2 bg-purple-100 text-purple-600 px-2 py-0.5 rounded-full text-xs">
+                <span className="bg-purple-100 text-purple-600 px-2 py-0.5 rounded-full text-xs">
                   {submissions.filter(s => s.status === 'PENDING').length}
                 </span>
               )}
             </button>
             <button
               onClick={() => setActiveTab('edits')}
-              className={`py-2 px-6 border-b-2 font-medium text-sm ${
+              className={`flex min-h-11 min-w-0 flex-wrap items-center justify-center gap-1 px-2 py-2 sm:px-6 border-b-2 font-medium text-sm ${
                 activeTab === 'edits'
                   ? 'border-purple-500 text-purple-600 dark:text-purple-400'
                   : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300'
@@ -236,7 +236,7 @@ export default function AdminMasterSwitchesPage() {
             >
               Edit Suggestions
               {editSuggestions.filter(e => e.status === 'PENDING').length > 0 && (
-                <span className="ml-2 bg-purple-100 text-purple-600 px-2 py-0.5 rounded-full text-xs">
+                <span className="bg-purple-100 text-purple-600 px-2 py-0.5 rounded-full text-xs">
                   {editSuggestions.filter(e => e.status === 'PENDING').length}
                 </span>
               )}
@@ -248,12 +248,12 @@ export default function AdminMasterSwitchesPage() {
       {/* Filter Tabs */}
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow mb-6">
         <div className="border-b border-gray-200 dark:border-gray-700">
-          <nav className="-mb-px flex">
+          <nav aria-label="Submission status" className="-mb-px grid grid-cols-4 sm:flex">
             {(['pending', 'all', 'approved', 'rejected'] as const).map((status) => (
               <button
                 key={status}
                 onClick={() => setFilter(status)}
-                className={`py-2 px-6 border-b-2 font-medium text-sm ${
+                className={`flex min-h-11 min-w-0 flex-wrap items-center justify-center gap-1 px-1 py-2 sm:px-6 border-b-2 font-medium text-sm ${
                   filter === status
                     ? 'border-purple-500 text-purple-600 dark:text-purple-400'
                     : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300'
@@ -261,7 +261,7 @@ export default function AdminMasterSwitchesPage() {
               >
                 {status.charAt(0).toUpperCase() + status.slice(1)}
                 {status === 'pending' && submissions.length > 0 && (
-                  <span className="ml-2 bg-purple-100 text-purple-600 px-2 py-0.5 rounded-full text-xs">
+                  <span className="bg-purple-100 text-purple-600 px-2 py-0.5 rounded-full text-xs">
                     {submissions.filter(s => s.status === 'PENDING').length}
                   </span>
                 )}
@@ -282,15 +282,15 @@ export default function AdminMasterSwitchesPage() {
             submissions.map((submission) => (
             <div
               key={submission.id}
-              className="bg-white dark:bg-gray-800 rounded-lg shadow p-6"
+              className="min-w-0 bg-white dark:bg-gray-800 rounded-lg shadow p-4 sm:p-6"
             >
-              <div className="flex justify-between items-start">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div className="w-full min-w-0 flex-1">
+                  <div className="flex flex-col items-start gap-2 mb-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                     <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
                       {submission.name}
                     </h3>
-                    <span className={`px-3 py-1 text-sm font-medium rounded-full ${
+                    <span className={`shrink-0 px-3 py-1 text-sm font-medium rounded-full ${
                       submission.status === 'PENDING'
                         ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200'
                         : submission.status === 'APPROVED'
@@ -301,7 +301,7 @@ export default function AdminMasterSwitchesPage() {
                     </span>
                   </div>
                   
-                  <div className="grid grid-cols-2 gap-4 text-sm text-gray-600 dark:text-gray-400 mb-4">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 text-sm text-gray-600 dark:text-gray-400 mb-4">
                     <div>
                       <span className="font-medium">Manufacturer:</span> {submission.manufacturer}
                     </div>
@@ -326,10 +326,10 @@ export default function AdminMasterSwitchesPage() {
                   </div>
 
                   {/* View Details */}
-                  <div className="flex items-center gap-4">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                     <button
                       onClick={() => setExpandedSubmission(expandedSubmission === submission.id ? null : submission.id)}
-                      className="text-blue-600 hover:underline text-sm dark:text-blue-400"
+                      className="inline-flex min-h-11 items-center text-blue-600 hover:underline text-sm dark:text-blue-400"
                     >
                       {expandedSubmission === submission.id ? 'Hide Details' : 'View Details'} →
                     </button>
@@ -337,7 +337,7 @@ export default function AdminMasterSwitchesPage() {
                     <Link
                       href={`/switches/${submission.id}`}
                       target="_blank"
-                      className="text-purple-600 hover:underline text-sm dark:text-purple-400"
+                      className="inline-flex min-h-11 items-center text-purple-600 hover:underline text-sm dark:text-purple-400"
                     >
                       View Public Page ↗
                     </Link>
@@ -346,18 +346,18 @@ export default function AdminMasterSwitchesPage() {
 
                 {/* Actions */}
                 {submission.status === 'PENDING' && (
-                  <div className="flex gap-2 ml-4">
+                  <div className="grid w-full grid-cols-2 gap-2 lg:flex lg:w-auto lg:shrink-0">
                     <button
                       onClick={() => handleApprove(submission.id)}
                       disabled={processingId === submission.id}
-                      className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="min-h-11 min-w-0 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {processingId === submission.id ? 'Processing...' : 'Approve'}
                     </button>
                     <button
                       onClick={() => handleReject(submission.id)}
                       disabled={processingId === submission.id}
-                      className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="min-h-11 min-w-0 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       Reject
                     </button>
@@ -371,7 +371,7 @@ export default function AdminMasterSwitchesPage() {
                   <h4 className="font-semibold text-gray-900 dark:text-white mb-3">Full Switch Details</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                     {/* Basic Info */}
-                    <div className="space-y-2">
+                    <div className="min-w-0 space-y-2">
                       <h5 className="font-medium text-gray-700 dark:text-gray-300">Basic Information</h5>
                       {submission.originalSubmissionData.name && (
                         <p className="text-gray-900 dark:text-white"><span className="font-medium">Name:</span> {submission.originalSubmissionData.name}</p>
@@ -391,7 +391,7 @@ export default function AdminMasterSwitchesPage() {
                     </div>
                     
                     {/* Force Specs */}
-                    <div className="space-y-2">
+                    <div className="min-w-0 space-y-2">
                       <h5 className="font-medium text-gray-700 dark:text-gray-300">Force Specifications</h5>
                       {submission.originalSubmissionData.actuationForce && (
                         <p className="text-gray-900 dark:text-white"><span className="font-medium">Actuation Force:</span> {submission.originalSubmissionData.actuationForce}g</p>
@@ -417,7 +417,7 @@ export default function AdminMasterSwitchesPage() {
                     </div>
                     
                     {/* Materials */}
-                    <div className="space-y-2">
+                    <div className="min-w-0 space-y-2">
                       <h5 className="font-medium text-gray-700 dark:text-gray-300">Materials</h5>
                       {submission.originalSubmissionData.topHousing && (
                         <p className="text-gray-900 dark:text-white"><span className="font-medium">Top Housing:</span> {submission.originalSubmissionData.topHousing}</p>
@@ -458,7 +458,7 @@ export default function AdminMasterSwitchesPage() {
                     </div>
                     
                     {/* Additional Info */}
-                    <div className="space-y-2">
+                    <div className="min-w-0 space-y-2">
                       <h5 className="font-medium text-gray-700 dark:text-gray-300">Additional Information</h5>
                       {submission.originalSubmissionData.compatibility && (
                         <p className="text-gray-900 dark:text-white"><span className="font-medium">Compatibility:</span> {submission.originalSubmissionData.compatibility}</p>
@@ -479,7 +479,7 @@ export default function AdminMasterSwitchesPage() {
                             <img 
                               src={submission.originalSubmissionData.imageUrl} 
                               alt={`${submission.originalSubmissionData.name} preview`}
-                              className="w-48 h-48 object-cover rounded-lg border border-gray-200 dark:border-gray-700"
+                              className="w-48 max-w-full h-48 object-cover rounded-lg border border-gray-200 dark:border-gray-700"
                               onError={(e) => {
                                 const target = e.target as HTMLImageElement;
                                 target.style.display = 'none';
@@ -518,15 +518,15 @@ export default function AdminMasterSwitchesPage() {
             editSuggestions.map((edit) => (
               <div
                 key={edit.id}
-                className="bg-white dark:bg-gray-800 rounded-lg shadow p-6"
+                className="min-w-0 bg-white dark:bg-gray-800 rounded-lg shadow p-4 sm:p-6"
               >
-                <div className="flex justify-between items-start">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                  <div className="w-full min-w-0 flex-1">
+                    <div className="flex flex-col items-start gap-2 mb-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                       <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
                         Edit Suggestion for {edit.masterSwitch.name}
                       </h3>
-                      <span className={`px-3 py-1 text-sm font-medium rounded-full ${
+                      <span className={`shrink-0 px-3 py-1 text-sm font-medium rounded-full ${
                         edit.status === 'PENDING'
                           ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200'
                           : edit.status === 'APPROVED'
@@ -537,7 +537,7 @@ export default function AdminMasterSwitchesPage() {
                       </span>
                     </div>
                     
-                    <div className="grid grid-cols-2 gap-4 text-sm text-gray-600 dark:text-gray-400 mb-4">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 text-sm text-gray-600 dark:text-gray-400 mb-4">
                       <div>
                         <span className="font-medium">Switch:</span> {edit.masterSwitch.name} by {edit.masterSwitch.manufacturer}
                       </div>
@@ -560,17 +560,17 @@ export default function AdminMasterSwitchesPage() {
                       </div>
                     )}
 
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                       <button
                         onClick={() => setExpandedEdit(expandedEdit === edit.id ? null : edit.id)}
-                        className="text-blue-600 hover:underline text-sm dark:text-blue-400"
+                        className="inline-flex min-h-11 items-center text-blue-600 hover:underline text-sm dark:text-blue-400"
                       >
                         {expandedEdit === edit.id ? 'Hide Changes' : 'View Changes'} →
                       </button>
                       <Link
                         href={`/switches/${edit.masterSwitch.id}`}
                         target="_blank"
-                        className="text-purple-600 hover:underline text-sm dark:text-purple-400"
+                        className="inline-flex min-h-11 items-center text-purple-600 hover:underline text-sm dark:text-purple-400"
                       >
                         View Switch ↗
                       </Link>
@@ -578,18 +578,18 @@ export default function AdminMasterSwitchesPage() {
                   </div>
 
                   {edit.status === 'PENDING' && (
-                    <div className="flex gap-2 ml-4">
+                    <div className="grid w-full grid-cols-2 gap-2 lg:flex lg:w-auto lg:shrink-0">
                       <button
                         onClick={() => handleApproveEdit(edit.id)}
                         disabled={processingId === edit.id}
-                        className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="min-h-11 min-w-0 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {processingId === edit.id ? 'Processing...' : 'Approve'}
                       </button>
                       <button
                         onClick={() => handleRejectEdit(edit.id)}
                         disabled={processingId === edit.id}
-                        className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="min-h-11 min-w-0 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         Reject
                       </button>

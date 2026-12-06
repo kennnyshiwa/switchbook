@@ -1,3 +1,4 @@
+import { withActiveCatalogMutation } from '@/lib/catalog-mutation'
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -96,6 +97,7 @@ export async function POST(
     }
 
     const { id } = await params
+    return await withActiveCatalogMutation(prisma, id, async (prisma) => {
     const body = await req.json()
     
     let validated;
@@ -236,6 +238,8 @@ export async function POST(
     return NextResponse.json({
       id: editSuggestion.id,
       message: 'Edit suggestion submitted successfully and is pending review',
+    })
+
     })
 
   } catch (error) {

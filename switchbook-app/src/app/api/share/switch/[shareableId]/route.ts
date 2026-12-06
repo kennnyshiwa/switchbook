@@ -1,3 +1,5 @@
+import { resolveCanonicalMaster } from '@/lib/catalog-lifecycle'
+import { withActiveCatalogMutation } from '@/lib/catalog-mutation'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
@@ -6,6 +8,7 @@ export async function GET(
   { params }: { params: Promise<{ shareableId: string }> }
 ) {
   try {
+    return await withActiveCatalogMutation(prisma, null, async (prisma) => {
     const { shareableId } = await params
 
     if (!shareableId) {
@@ -15,10 +18,14 @@ export async function GET(
       )
     }
 
-    // Find the master switch by shareableId
+    const original = await prisma.masterSwitch.findUnique({ where: { shareableId }, select: { id: true } })
+    const canonical = original && await resolveCanonicalMaster(prisma, original.id)
+    if (!canonical) return NextResponse.json({ error: 'Switch not found' }, { status: 404 })
+
+    // Find the canonical master switch
     const masterSwitch = await prisma.masterSwitch.findFirst({
       where: { 
-        shareableId,
+        id: canonical.id,
         // Only show approved switches
         status: 'APPROVED'
       },
@@ -40,13 +47,15 @@ export async function GET(
       )
     }
 
-    // Increment view count (non-blocking)
-    prisma.masterSwitch.update({
+    // Record the view before the protected transaction completes.
+    await prisma.masterSwitch.update({
       where: { id: masterSwitch.id },
       data: { viewCount: { increment: 1 } }
-    }).catch(err => console.error('Failed to increment view count:', err))
+    })
 
     return NextResponse.json(masterSwitch)
+    })
+
   } catch (error) {
     console.error('Error fetching shared master switch:', error)
     return NextResponse.json(

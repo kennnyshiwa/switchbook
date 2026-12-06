@@ -75,6 +75,8 @@ function database(overrides: Record<string, unknown> = {}) {
         return { ...row }
       },
     },
+    $executeRawUnsafe: async () => 0,
+    masterSwitchLifecycle: { findUnique: async () => null },
     masterSwitch: {
       findUnique: async () => MASTER,
       findFirst: async () => null,

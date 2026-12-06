@@ -1,3 +1,4 @@
+import { activeCatalogWhere } from '@/lib/catalog-lifecycle'
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -135,7 +136,8 @@ export async function POST(req: NextRequest) {
           equals: validated.manufacturer,
           mode: 'insensitive'
         },
-        status: 'APPROVED'
+        status: 'APPROVED',
+        ...activeCatalogWhere
       }
     })
 
@@ -154,6 +156,7 @@ export async function POST(req: NextRequest) {
     const allSwitches = await prisma.masterSwitch.findMany({
       where: {
         status: 'APPROVED',
+        ...activeCatalogWhere,
         manufacturer: {
           equals: validated.manufacturer,
           mode: 'insensitive'

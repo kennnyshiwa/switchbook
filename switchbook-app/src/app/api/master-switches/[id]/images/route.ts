@@ -1,3 +1,5 @@
+import { catalogWriteConflict } from '@/lib/catalog-lifecycle'
+import { withActiveCatalogMutation } from '@/lib/catalog-mutation'
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -11,8 +13,10 @@ import {
 import { checkRateLimit } from '@/lib/rate-limit'
 import { convertHeicToJpeg, validateAndProcessImage } from '@/lib/image-utils'
 
-async function getEditableMasterSwitch(masterSwitchId: string, userId: string, isAdmin: boolean) {
-  const masterSwitch = await prisma.masterSwitch.findUnique({
+async function getEditableMasterSwitch(masterSwitchId: string, userId: string, isAdmin: boolean, prismaClient = prisma) {
+    const conflict = await catalogWriteConflict(prismaClient, masterSwitchId)
+    if (conflict) return { error: NextResponse.json(conflict, { status: 409 }) }
+  const masterSwitch = await prismaClient.masterSwitch.findUnique({
     where: { id: masterSwitchId },
     include: { images: true },
   })
@@ -120,6 +124,11 @@ export async function POST(
     }
 
     const { url } = await uploadFile(processedFile, `master-switches/${id}`)
+    const result = await withActiveCatalogMutation(prisma, id, async (prisma) => {
+    const fresh = await getEditableMasterSwitch(id, session.user.id, session.user.role === 'ADMIN', prisma)
+    if (fresh.error) return fresh.error
+    const { masterSwitch } = fresh
+    if (masterSwitch.images.length >= IMAGE_CONFIG.maxImagesPerSwitch) return NextResponse.json({ error: 'Maximum images reached' }, { status: 400 })
     const maxOrder = masterSwitch.images.length > 0
       ? Math.max(...masterSwitch.images.map((image) => image.order))
       : -1
@@ -147,6 +156,9 @@ export async function POST(
     }
 
     return NextResponse.json(image)
+    })
+    if (!result.ok) await deleteFile(url.replace('/uploads/', '')).catch(() => {})
+    return result
   } catch (error) {
     console.error('Failed to upload master switch image:', error)
     return NextResponse.json({ error: 'Failed to upload image' }, { status: 500 })
@@ -164,7 +176,9 @@ export async function DELETE(
     }
 
     const { id } = await params
-    const editable = await getEditableMasterSwitch(id, session.user.id, session.user.role === 'ADMIN')
+    let removedPath: string | null = null
+    const result = await withActiveCatalogMutation(prisma, id, async (prisma) => {
+    const editable = await getEditableMasterSwitch(id, session.user.id, session.user.role === 'ADMIN', prisma)
     if (editable.error) {
       return editable.error
     }
@@ -190,12 +204,7 @@ export async function DELETE(
       return NextResponse.json({ error: 'Image not found' }, { status: 404 })
     }
 
-    try {
-      const pathname = image.url.replace('/uploads/', '')
-      await deleteFile(pathname)
-    } catch (error) {
-      console.error('Failed to delete file from storage:', error)
-    }
+    removedPath = image.url.replace('/uploads/', '')
 
     await prisma.switchImage.delete({
       where: { id: imageId },
@@ -217,6 +226,9 @@ export async function DELETE(
     }
 
     return NextResponse.json({ success: true })
+    })
+    if (result.ok && removedPath) await deleteFile(removedPath).catch(error => console.error('Failed to delete file from storage:', error))
+    return result
   } catch (error) {
     console.error('Failed to delete master switch image:', error)
     return NextResponse.json({ error: 'Failed to delete image' }, { status: 500 })

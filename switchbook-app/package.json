@@ -23,6 +23,8 @@
     "force-curves:sync": "node dist/sync-force-curves.cjs",
     "test": "tsx --test tests/run-tests.ts",
     "test:collection-browser": "tsx --test tests/collection-refresh.browser.ts",
+    "test:login-browser": "tsx --test tests/login-feedback.browser.ts",
+    "test:admin-mobile-browser": "tsx --test tests/admin-master-switch-mobile.browser.ts",
     "test:admin-browser": "tsx --test tests/admin-master-switch-cardinality.browser.ts",
     "test:admin-force-curve-browser": "tsx --test tests/admin-force-curve-performance.browser.ts",
     "test:admin-integrations-browser": "tsx --test tests/admin-integrations.browser.ts",

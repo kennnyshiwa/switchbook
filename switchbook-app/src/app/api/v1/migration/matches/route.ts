@@ -1,3 +1,4 @@
+import { activeCatalogWhere } from '@/lib/catalog-lifecycle'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
@@ -14,7 +15,7 @@ export async function POST(request: Request) {
     const parsed = schema.safeParse(await request.json())
     if (!parsed.success) throw new PartnerApiError(400, 'validation_error', 'Invalid migration entries', parsed.error.flatten())
     const data = await Promise.all(parsed.data.entries.map(async entry => {
-      const records = await prisma.masterSwitch.findMany({ where: { status: 'APPROVED', OR: [
+      const records = await prisma.masterSwitch.findMany({ where: { ...activeCatalogWhere, status: 'APPROVED', OR: [
         { name: { contains: entry.name, mode: 'insensitive' } },
         ...(entry.manufacturer ? [{ manufacturer: { equals: entry.manufacturer, mode: 'insensitive' as const } }] : []),
       ] }, include: partnerSwitchInclude, take: 5, orderBy: { name: 'asc' } })

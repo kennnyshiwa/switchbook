@@ -1,24 +1,24 @@
+import { withActiveCatalogMutation } from '@/lib/catalog-mutation'
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { uploadFile, deleteFile } from '@/lib/local-storage'
-import { 
-  IMAGE_CONFIG, 
-  isValidImageType, 
+import {
+  IMAGE_CONFIG,
+  isValidImageType,
   isValidFileSize,
-  getFileExtension,
   isValidExtension
 } from '@/lib/image-config'
-import { 
-  validateAndProcessImage, 
+import {
+  validateAndProcessImage,
   convertHeicToJpeg
 } from '@/lib/image-utils'
-import crypto from 'crypto'
 
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  let uncommittedUpload: string | undefined
   try {
     const session = await auth()
     if (!session?.user?.id || session.user.role !== 'ADMIN') {
@@ -27,29 +27,11 @@ export async function POST(
 
     const { id } = await params
 
-    // Verify master switch exists
-    const masterSwitch = await prisma.masterSwitch.findUnique({
-      where: { id },
-      include: { images: true }
-    })
-
-    if (!masterSwitch) {
-      return NextResponse.json({ error: 'Master switch not found' }, { status: 404 })
-    }
-
-    // Check image count limit
-    if (masterSwitch.images.length >= IMAGE_CONFIG.maxImagesPerSwitch) {
-      return NextResponse.json(
-        { error: `Maximum ${IMAGE_CONFIG.maxImagesPerSwitch} images allowed per switch` },
-        { status: 400 }
-      )
-    }
-
     // Parse form data
     const formData = await request.formData()
     const file = formData.get('file') as File
     const caption = formData.get('caption') as string | null
-    
+
     if (!file) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 })
     }
@@ -110,37 +92,64 @@ export async function POST(
     const folder = `master-switches/${id}`
     const { url, pathname } = await uploadFile(processedFile, folder)
 
-    // Get the next order number
-    const maxOrder = masterSwitch.images.length > 0
-      ? Math.max(...masterSwitch.images.map(img => img.order))
-      : -1
-
-    // Create database record
-    const image = await prisma.switchImage.create({
-      data: {
-        masterSwitchId: id,
-        url: url,
-        type: 'UPLOADED',
-        order: maxOrder + 1,
-        caption: caption || null,
-        width: validation.metadata?.width,
-        height: validation.metadata?.height,
-        size: processedFile.size
-      }
-    })
-
-    // If this is the first image, set it as primary
-    if (masterSwitch.images.length === 0) {
-      await prisma.masterSwitch.update({
+    uncommittedUpload = pathname
+    const response = await withActiveCatalogMutation(prisma, id, async tx => {
+      // Verify master switch exists
+      const masterSwitch = await tx.masterSwitch.findUnique({
         where: { id },
-        data: { imageUrl: url }
+        include: { images: true }
       })
-    }
 
-    return NextResponse.json(image)
+      if (!masterSwitch) {
+        return NextResponse.json({ error: 'Master switch not found' }, { status: 404 })
+      }
+
+      // Check image count limit
+      if (masterSwitch.images.length >= IMAGE_CONFIG.maxImagesPerSwitch) {
+        return NextResponse.json(
+          { error: `Maximum ${IMAGE_CONFIG.maxImagesPerSwitch} images allowed per switch` },
+          { status: 400 }
+        )
+      }
+
+      // Get the next order number
+      const maxOrder = masterSwitch.images.length > 0
+        ? Math.max(...masterSwitch.images.map(img => img.order))
+        : -1
+
+      // Create database record
+      const image = await tx.switchImage.create({
+        data: {
+          masterSwitchId: id,
+          url: url,
+          type: 'UPLOADED',
+          order: maxOrder + 1,
+          caption: caption || null,
+          width: validation.metadata?.width,
+          height: validation.metadata?.height,
+          size: processedFile.size
+        }
+      })
+
+      // If this is the first image, set it as primary
+      if (masterSwitch.images.length === 0) {
+        await tx.masterSwitch.update({
+          where: { id },
+          data: { imageUrl: url }
+        })
+      }
+
+      return NextResponse.json(image)
+    })
+    if (response.ok) uncommittedUpload = undefined
+    return response
   } catch (error) {
     console.error('Failed to upload image:', error)
     return NextResponse.json({ error: 'Failed to upload image' }, { status: 500 })
+  } finally {
+    if (uncommittedUpload) {
+      try { await deleteFile(uncommittedUpload) } catch (error) { console.error('Failed to clean up unattached upload:', error) }
+    }
   }
 }
 
@@ -162,51 +171,51 @@ export async function DELETE(
       return NextResponse.json({ error: 'Image ID required' }, { status: 400 })
     }
 
-    // Verify image exists and belongs to this master switch
-    const image = await prisma.switchImage.findFirst({
-      where: {
-        id: imageId,
-        masterSwitchId: id
-      },
-      include: {
-        masterSwitch: true
-      }
-    })
-
-    if (!image) {
-      return NextResponse.json({ error: 'Image not found' }, { status: 404 })
-    }
-
-    // Delete from local storage
-    try {
-      const pathname = image.url.replace('/uploads/', '')
-      await deleteFile(pathname)
-    } catch (error) {
-      console.error('Failed to delete file from storage:', error)
-    }
-
-    // Delete from database
-    await prisma.switchImage.delete({
-      where: { id: imageId }
-    })
-
-    // If this was the primary image, update to next available
-    if (image.masterSwitch && image.masterSwitch.imageUrl === image.url) {
-      const remainingImages = await prisma.switchImage.findMany({
-        where: { masterSwitchId: id },
-        orderBy: { order: 'asc' },
-        take: 1
-      })
-
-      await prisma.masterSwitch.update({
-        where: { id },
-        data: { 
-          imageUrl: remainingImages[0]?.url || null 
+    let deletedPath: string | undefined
+    const response = await withActiveCatalogMutation(prisma, id, async tx => {
+      // Verify image exists and belongs to this master switch
+      const image = await tx.switchImage.findFirst({
+        where: {
+          id: imageId,
+          masterSwitchId: id
+        },
+        include: {
+          masterSwitch: true
         }
       })
-    }
 
-    return NextResponse.json({ success: true })
+      if (!image) {
+        return NextResponse.json({ error: 'Image not found' }, { status: 404 })
+      }
+
+      // Delete from database
+      await tx.switchImage.delete({
+        where: { id: imageId }
+      })
+
+      // If this was the primary image, update to next available
+      if (image.masterSwitch && image.masterSwitch.imageUrl === image.url) {
+        const remainingImages = await tx.switchImage.findMany({
+          where: { masterSwitchId: id },
+          orderBy: { order: 'asc' },
+          take: 1
+        })
+
+        await tx.masterSwitch.update({
+          where: { id },
+          data: {
+            imageUrl: remainingImages[0]?.url || null
+          }
+        })
+      }
+
+      deletedPath = image.url.replace('/uploads/', '')
+      return NextResponse.json({ success: true })
+    })
+    if (response.ok && deletedPath) {
+      try { await deleteFile(deletedPath) } catch (error) { console.error('Failed to delete file from storage:', error) }
+    }
+    return response
   } catch (error) {
     console.error('Failed to delete image:', error)
     return NextResponse.json({ error: 'Failed to delete image' }, { status: 500 })

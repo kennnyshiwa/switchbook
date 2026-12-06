@@ -1,3 +1,4 @@
+import { activeCatalogWhere } from '@/lib/catalog-lifecycle'
 import { MASTER_TRACKED_SELECT } from '@/lib/master-switch-modifications'
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
@@ -21,6 +22,7 @@ export async function GET(req: NextRequest) {
     const masterSwitches = await prisma.masterSwitch.findMany({
       where: {
         status: 'APPROVED',
+        ...activeCatalogWhere,
         OR: [
           {
             name: {

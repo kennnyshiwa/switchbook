@@ -1,3 +1,4 @@
+import { activeCatalogWhere } from '../src/lib/catalog-lifecycle'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { catalogUrl, classifyCatalogTree, collapseAutomaticCandidates, deriveMeasurementMetadata, forceCurveSyncRevision, measurementDisplayName, resolveApprovedCurveRecords, selectAutomaticCandidates } from '../src/lib/force-curves'
@@ -410,7 +411,7 @@ test('authoritative compatibility resolver uses a bounded mandatory-anchor query
   const db={manufacturer:{findMany:async()=>[{name:'KTT',aliases:[]},{name:'HMX',aliases:[]}]},masterSwitch:{findMany:async(args:any)=>{calls.push(args);return [{id:'right',name:'80Retros KTT Game1989 Retro Blue',manufacturer:'KTT',technology:'MECHANICAL'}]}}}
   const entry={displayName:'80Retros 1989 Retro Blue',repositoryPath:'80Retros 1989 Retro Blue/TG.csv',technology:'MECHANICAL' as const}
   assert.equal((await resolveUniqueCatalogMaster(db,entry)).uniqueMasterId,'right')
-  assert.deepEqual(calls[0].where,{status:'APPROVED',name:{contains:'retros',mode:'insensitive'}})
+  assert.deepEqual(calls[0].where,{...activeCatalogWhere,status:'APPROVED',name:{contains:'retros',mode:'insensitive'}})
   assert.equal(calls[0].take,201)
   const overflow={...db,masterSwitch:{findMany:async()=>Array.from({length:201},(_,i)=>({id:`m${i}`,name:`80Retros ${i} 1989 Retro Blue`,manufacturer:'KTT',technology:'MECHANICAL'}))}}
   const resolution=await resolveUniqueCatalogMaster(overflow,entry)

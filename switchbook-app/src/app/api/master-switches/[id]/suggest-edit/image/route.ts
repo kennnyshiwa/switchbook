@@ -1,3 +1,4 @@
+import { catalogWriteConflict } from '@/lib/catalog-lifecycle'
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -23,6 +24,8 @@ export async function POST(
     }
 
     const { id } = await params
+    const conflict = await catalogWriteConflict(prisma, id)
+    if (conflict) return NextResponse.json(conflict, { status: 409 })
 
     const masterSwitch = await prisma.masterSwitch.findUnique({
       where: { id },
