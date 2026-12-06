@@ -1,3 +1,4 @@
+import { activeCatalogWhere } from '@/lib/catalog-lifecycle'
 import { NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
     const { photos, submissionNotes: _submissionNotes, confirmNotDuplicate: _confirm, ...fields } = parsed.data
     const result = await runIdempotentTransaction(principal.applicationId, request.headers.get('idempotency-key'), parsed.data, async tx => {
       const possible = await tx.masterSwitch.findMany({
-        where: { status: 'APPROVED', manufacturer: { equals: parsed.data.manufacturer, mode: 'insensitive' }, name: { contains: parsed.data.name, mode: 'insensitive' } },
+        where: { ...activeCatalogWhere, status: 'APPROVED', manufacturer: { equals: parsed.data.manufacturer, mode: 'insensitive' }, name: { contains: parsed.data.name, mode: 'insensitive' } },
         select: { id: true, name: true, manufacturer: true }, take: 5,
       })
       if (possible.length && !parsed.data.confirmNotDuplicate) {

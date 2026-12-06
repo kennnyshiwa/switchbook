@@ -158,6 +158,8 @@ test('export -> bulk-upload import round trip preserves every field for linked a
       count: async () => 0,
       create: async ({ data }: any) => { created.push(data); return { id: `new-${created.length}`, ...data, images: [] } },
     },
+    $executeRawUnsafe: async () => 0,
+    masterSwitchLifecycle: { findUnique: async () => null },
     masterSwitch: {
       findUnique: async ({ where }: any) => where.id === 'master-1'
         ? { status: 'APPROVED', version: 7, imageUrl: null, images: [] }
@@ -299,6 +301,8 @@ async function importOne(record: Record<string, unknown>) {
   const created: any[] = []
   const prisma: any = {
     switch: { count: async () => 0, create: async ({ data }: any) => { created.push(data); return { id: 'new', ...data, images: [] } } },
+    $executeRawUnsafe: async () => 0,
+    masterSwitchLifecycle: { findUnique: async () => null },
     masterSwitch: { findUnique: async ({ where }: any) => (where.id === FULL_MASTER.id ? FULL_MASTER : null) },
     $transaction: async (fn: any) => fn(prisma),
   }
@@ -340,6 +344,8 @@ test('fresh catalog linking copies omitted specs and truthfully marks explicit c
   const created: any[] = []
   const prisma: any = {
     switch: { count: async () => 0, create: async ({ data }: any) => { created.push(data); return { id: 'new', ...data, images: [] } } },
+    $executeRawUnsafe: async () => 0,
+    masterSwitchLifecycle: { findUnique: async () => null },
     masterSwitch: { findUnique: async () => FULL_MASTER },
     $transaction: async (fn: any) => fn(prisma),
   }

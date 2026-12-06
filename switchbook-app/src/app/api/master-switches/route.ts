@@ -1,3 +1,4 @@
+import { activeCatalogWhere } from '@/lib/catalog-lifecycle'
 import { NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -108,6 +109,7 @@ export async function GET(request: Request) {
     // Build where clause
     const where: Prisma.MasterSwitchWhereInput = {
       status: MasterSwitchStatus.APPROVED,
+      ...activeCatalogWhere,
       ...(search && {
         OR: [
           { name: { contains: search, mode: 'insensitive' } },

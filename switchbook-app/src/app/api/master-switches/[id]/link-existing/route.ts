@@ -1,3 +1,4 @@
+import { withActiveCatalogMutation } from '@/lib/catalog-mutation'
 import { copyMasterFields } from '@/lib/master-switch-modifications'
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
@@ -19,6 +20,7 @@ export async function POST(
     }
 
     const { id: masterSwitchId } = await context.params
+    return await withActiveCatalogMutation(prisma, masterSwitchId, async (prisma) => {
     const body = await req.json()
     const { userSwitchId } = linkSchema.parse(body)
 
@@ -118,6 +120,8 @@ export async function POST(
     return NextResponse.json({
       message: 'Switch successfully linked to master switch',
       switchId: updatedSwitch.id
+    })
+
     })
 
   } catch (error) {

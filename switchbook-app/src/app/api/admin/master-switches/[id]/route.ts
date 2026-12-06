@@ -1,3 +1,4 @@
+import { withActiveCatalogMutation } from '@/lib/catalog-mutation'
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -13,6 +14,7 @@ export async function DELETE(
     }
 
     const { id } = await params
+    return await withActiveCatalogMutation(prisma, id, async (prisma) => {
 
     // Check if master switch exists
     const masterSwitch = await prisma.masterSwitch.findUnique({
@@ -79,6 +81,8 @@ export async function DELETE(
     return NextResponse.json({ 
       success: true,
       message: 'Master switch deleted successfully'
+    })
+
     })
 
   } catch (error) {

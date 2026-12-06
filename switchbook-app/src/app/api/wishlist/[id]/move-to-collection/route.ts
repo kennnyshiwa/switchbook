@@ -1,3 +1,4 @@
+import { withActiveCatalogMutation } from '@/lib/catalog-mutation'
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
@@ -38,6 +39,8 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 
     // If it's linked to a master switch, add that to collection
     if (wishlistItem.masterSwitchId && wishlistItem.masterSwitch) {
+    const masterSwitch = wishlistItem.masterSwitch
+    return await withActiveCatalogMutation(prisma, wishlistItem.masterSwitchId, async (prisma) => {
       // Check if already in collection
       const existing = await prisma.switch.findFirst({
         where: {
@@ -58,51 +61,51 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
         data: {
           userId: session.user.id,
           masterSwitchId: wishlistItem.masterSwitchId,
-          masterSwitchVersion: wishlistItem.masterSwitch.version,
-          name: wishlistItem.masterSwitch.name,
-          chineseName: wishlistItem.masterSwitch.chineseName,
-          type: wishlistItem.masterSwitch.type,
-          technology: wishlistItem.masterSwitch.technology,
-          manufacturer: wishlistItem.masterSwitch.manufacturer,
-          actuationForce: wishlistItem.masterSwitch.actuationForce,
-          bottomOutForce: wishlistItem.masterSwitch.bottomOutForce,
-          preTravel: wishlistItem.masterSwitch.preTravel,
-          bottomOut: wishlistItem.masterSwitch.bottomOut,
-          springWeight: wishlistItem.masterSwitch.springWeight,
-          springLength: wishlistItem.masterSwitch.springLength,
-          notes: wishlistItem.masterSwitch.notes,
-          topHousing: wishlistItem.masterSwitch.topHousing,
-          bottomHousing: wishlistItem.masterSwitch.bottomHousing,
-          stem: wishlistItem.masterSwitch.stem,
-          topHousingColor: wishlistItem.masterSwitch.topHousingColor,
-          bottomHousingColor: wishlistItem.masterSwitch.bottomHousingColor,
-          stemColor: wishlistItem.masterSwitch.stemColor,
-          stemShape: wishlistItem.masterSwitch.stemShape,
-          markings: wishlistItem.masterSwitch.markings,
-          magnetOrientation: wishlistItem.masterSwitch.magnetOrientation,
-          magnetPosition: wishlistItem.masterSwitch.magnetPosition,
-          magnetPolarity: wishlistItem.masterSwitch.magnetPolarity,
-          initialForce: wishlistItem.masterSwitch.initialForce,
-          initialMagneticFlux: wishlistItem.masterSwitch.initialMagneticFlux,
-          bottomOutMagneticFlux: wishlistItem.masterSwitch.bottomOutMagneticFlux,
-          pcbThickness: wishlistItem.masterSwitch.pcbThickness,
-          compatibility: wishlistItem.masterSwitch.compatibility,
-          tactileForce: wishlistItem.masterSwitch.tactileForce,
-          tactilePosition: wishlistItem.masterSwitch.tactilePosition,
-          progressiveSpring: wishlistItem.masterSwitch.progressiveSpring,
-          doubleStage: wishlistItem.masterSwitch.doubleStage,
-          clickType: wishlistItem.masterSwitch.clickType,
+          masterSwitchVersion: masterSwitch.version,
+          name: masterSwitch.name,
+          chineseName: masterSwitch.chineseName,
+          type: masterSwitch.type,
+          technology: masterSwitch.technology,
+          manufacturer: masterSwitch.manufacturer,
+          actuationForce: masterSwitch.actuationForce,
+          bottomOutForce: masterSwitch.bottomOutForce,
+          preTravel: masterSwitch.preTravel,
+          bottomOut: masterSwitch.bottomOut,
+          springWeight: masterSwitch.springWeight,
+          springLength: masterSwitch.springLength,
+          notes: masterSwitch.notes,
+          topHousing: masterSwitch.topHousing,
+          bottomHousing: masterSwitch.bottomHousing,
+          stem: masterSwitch.stem,
+          topHousingColor: masterSwitch.topHousingColor,
+          bottomHousingColor: masterSwitch.bottomHousingColor,
+          stemColor: masterSwitch.stemColor,
+          stemShape: masterSwitch.stemShape,
+          markings: masterSwitch.markings,
+          magnetOrientation: masterSwitch.magnetOrientation,
+          magnetPosition: masterSwitch.magnetPosition,
+          magnetPolarity: masterSwitch.magnetPolarity,
+          initialForce: masterSwitch.initialForce,
+          initialMagneticFlux: masterSwitch.initialMagneticFlux,
+          bottomOutMagneticFlux: masterSwitch.bottomOutMagneticFlux,
+          pcbThickness: masterSwitch.pcbThickness,
+          compatibility: masterSwitch.compatibility,
+          tactileForce: masterSwitch.tactileForce,
+          tactilePosition: masterSwitch.tactilePosition,
+          progressiveSpring: masterSwitch.progressiveSpring,
+          doubleStage: masterSwitch.doubleStage,
+          clickType: masterSwitch.clickType,
           // Add custom notes if any
           personalNotes: wishlistItem.customNotes
         }
       })
 
       // Copy master switch images
-      if (wishlistItem.masterSwitch.imageUrl) {
+      if (masterSwitch.imageUrl) {
         await prisma.switchImage.create({
           data: {
             switchId: newSwitch.id,
-            url: wishlistItem.masterSwitch.imageUrl,
+            url: masterSwitch.imageUrl,
             type: 'LINKED',
             order: 0
           }
@@ -118,6 +121,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
         success: true, 
         switchId: newSwitch.id 
       })
+    })
     } else {
       // For custom wishlist items, create a new switch
       const newSwitch = await prisma.switch.create({

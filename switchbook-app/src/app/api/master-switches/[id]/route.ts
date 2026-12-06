@@ -1,3 +1,5 @@
+import { resolveCanonicalMaster } from '@/lib/catalog-lifecycle'
+import { withActiveCatalogMutation } from '@/lib/catalog-mutation'
 import { NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -10,7 +12,11 @@ export async function GET(
   try {
     const session = await auth()
 
-    const { id } = await params
+    return await withActiveCatalogMutation(prisma, null, async (prisma) => {
+    const { id: requestedId } = await params
+    const canonical = await resolveCanonicalMaster(prisma, requestedId)
+    if (!canonical) return NextResponse.json({ error: 'Master switch not found' }, { status: 404 })
+    const id = canonical.id
     
     const masterSwitch = await prisma.masterSwitch.findFirst({
       where: {
@@ -122,6 +128,8 @@ export async function GET(
       wishlistId: wishlistItem?.id,
       userCount: masterSwitch._count.userSwitches
     })
+    })
+
   } catch (error) {
     console.error('Error fetching master switch:', error)
     return NextResponse.json(

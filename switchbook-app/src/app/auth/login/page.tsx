@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, Suspense } from 'react'
+import { useState, useEffect, useRef, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useForm } from 'react-hook-form'
@@ -16,7 +16,9 @@ function LoginContent() {
   const searchParams = useSearchParams()
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
+  const [phase, setPhase] = useState<'idle' | 'authenticating' | 'redirecting'>('idle')
+  const submitting = useRef(false)
+  const isLoading = phase !== 'idle'
 
   useEffect(() => {
     if (searchParams.get('verified') === 'true') {
@@ -36,7 +38,9 @@ function LoginContent() {
   })
 
   const onSubmit = async (data: LoginFormData) => {
-    setIsLoading(true)
+    if (submitting.current) return
+    submitting.current = true
+    setPhase('authenticating')
     setError(null)
 
     try {
@@ -53,15 +57,21 @@ function LoginContent() {
         } else {
           setError('Invalid username or password')
         }
+      } else if (result?.ok) {
+        // Keep feedback and the duplicate-submit guard active until navigation
+        // unmounts this form. push/replace does not await the destination render.
+        setPhase('redirecting')
+        router.replace('/dashboard')
+        return
       } else {
-        router.push('/dashboard')
-        router.refresh()
+        setError('Sign in could not be completed. Please try again.')
       }
     } catch (error) {
       setError('Something went wrong. Please try again.')
-    } finally {
-      setIsLoading(false)
     }
+
+    submitting.current = false
+    setPhase('idle')
   }
 
   return (
@@ -90,9 +100,9 @@ function LoginContent() {
             </Link>
           </p>
         </div>
-        <form className="mt-8 space-y-6" onSubmit={handleSubmit(onSubmit)}>
+        <form className="mt-8 space-y-6" onSubmit={handleSubmit(onSubmit)} aria-busy={isLoading}>
           {error && (
-            <div className="rounded-md bg-red-50 dark:bg-red-900/20 p-4">
+            <div role="alert" className="rounded-md bg-red-50 dark:bg-red-900/20 p-4">
               <p className="text-sm text-red-800 dark:text-red-400">{error}</p>
               {error.includes('verify your email') && (
                 <p className="text-sm mt-2">
@@ -115,13 +125,17 @@ function LoginContent() {
               </label>
               <input
                 {...register('username')}
+                id="username"
+                readOnly={isLoading}
+                aria-invalid={Boolean(errors.username)}
+                aria-describedby={errors.username ? 'username-error' : undefined}
                 type="text"
                 autoComplete="username"
                 className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white bg-white dark:bg-gray-700 rounded-t-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
                 placeholder="Username"
               />
               {errors.username && (
-                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.username.message}</p>
+                <p id="username-error" role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.username.message}</p>
               )}
             </div>
             <div>
@@ -130,13 +144,17 @@ function LoginContent() {
               </label>
               <input
                 {...register('password')}
+                id="password"
+                readOnly={isLoading}
+                aria-invalid={Boolean(errors.password)}
+                aria-describedby={errors.password ? 'password-error' : undefined}
                 type="password"
                 autoComplete="current-password"
                 className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white bg-white dark:bg-gray-700 rounded-b-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
                 placeholder="Password"
               />
               {errors.password && (
-                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.password.message}</p>
+                <p id="password-error" role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.password.message}</p>
               )}
             </div>
           </div>
@@ -147,8 +165,17 @@ function LoginContent() {
               disabled={isLoading}
               className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isLoading ? 'Signing in...' : 'Sign in'}
+              {isLoading && (
+                <svg aria-hidden="true" className="mr-2 h-5 w-5 animate-spin motion-reduce:animate-none" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+              )}
+              {phase === 'redirecting' ? 'Opening your collection...' : isLoading ? 'Signing in...' : 'Sign in'}
             </button>
+            <p role="status" aria-live="polite" className="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
+              {phase === 'authenticating' ? 'Checking your sign-in details…' : phase === 'redirecting' ? 'Signed in. Loading your collection…' : ''}
+            </p>
           </div>
 
           <div className="mt-6">

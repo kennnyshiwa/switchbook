@@ -46,6 +46,7 @@ COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --chown=nextjs:nodejs --from=builder /app/prisma ./prisma
 COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/scripts/repair-kailh-infinite-merge.cjs ./dist/repair-kailh-infinite-merge.cjs
 
 # Create uploads directory and cache directories
 RUN mkdir -p /app/public/uploads /app/.next/cache && \

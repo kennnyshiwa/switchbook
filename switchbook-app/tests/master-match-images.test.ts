@@ -13,11 +13,13 @@ const routeBundle = build({
   } }]
 })
 
-async function fixture(master: any, options: { unauthenticated?: boolean, fail?: 'create' | 'primary' } = {}) {
+async function fixture(master: any, options: { unauthenticated?: boolean, fail?: 'create' | 'primary', lifecycle?: { status: string, mergedIntoId: string | null } } = {}) {
   let saved: any = null
   let lookup: any = null
   let transactions = 0
   const db: any = {
+    $executeRawUnsafe: async () => 0,
+    masterSwitchLifecycle: { findUnique: async () => options.lifecycle ?? null },
     masterSwitch: { findUnique: async (query: any) => { lookup = query; return master } },
     switch: {
       count: async () => 0,
@@ -140,4 +142,13 @@ test('explicit manual photos skip inheritance without losing the master link', a
   assert.equal(result.primaryImageId, null)
   assert.equal(result.masterSwitchId, payload.masterSwitchId)
   assert.equal(result.copyMasterImages, undefined)
+})
+
+for (const status of ['MERGED', 'REMOVED']) test(`catalog creation refuses ${status} IDs before any collection write`, async () => {
+  const f = await fixture(master, { lifecycle: { status, mergedIntoId: status === 'MERGED' ? 'canonical-1' : null } })
+  const response = await f.post(payload)
+  assert.equal(response.status, 409)
+  assert.equal((await response.json()).status, status)
+  assert.equal(f.state().saved, null)
+  assert.equal(f.state().transactions, 1) // protected guard transaction; no collection writes
 })

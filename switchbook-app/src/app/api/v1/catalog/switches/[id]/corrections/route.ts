@@ -19,6 +19,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const invalidFields = Object.keys(parsed.data.changes).filter(field => !ALLOWED_FIELDS.has(field))
     if (invalidFields.length) throw new PartnerApiError(400, 'invalid_fields', 'Correction includes unsupported fields', { fields: invalidFields })
     const result = await runIdempotentTransaction(principal.applicationId, request.headers.get('idempotency-key'), parsed.data, async tx => {
+      await tx.$executeRawUnsafe("SELECT pg_advisory_xact_lock_shared(hashtext('switchbook_partner_lifecycle'))")
       const current = await tx.masterSwitch.findFirst({ where: { id, status: 'APPROVED', OR: [{ lifecycle: null }, { lifecycle: { status: 'ACTIVE' } }] } })
       if (!current) return storedPartnerError(new PartnerApiError(404, 'not_found', 'Active switch not found'), requestId)
       const edit = await tx.masterSwitchEdit.create({ data: { masterSwitchId: id, editedById: partner.userId!, previousData: current as unknown as Prisma.InputJsonValue, newData: { ...parsed.data.changes, editReason: parsed.data.reason } as Prisma.InputJsonValue, changedFields: Object.keys(parsed.data.changes), status: 'PENDING' } })

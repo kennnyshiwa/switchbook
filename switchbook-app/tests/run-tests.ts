@@ -25,3 +25,13 @@ import "./switch-csv-roundtrip.test";
 import "./switch-quantity.test";
 
 import "./scope-rework.test";
+
+import "./kailh-merge.test";
+
+import "./catalog-lifecycle-routes.test";
+
+import "./catalog-lifecycle-concurrency.test";
+
+import "./force-curve-lifecycle.test";
+
+import "./admin-lifecycle-writes.test";

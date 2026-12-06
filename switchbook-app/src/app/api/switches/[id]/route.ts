@@ -1,3 +1,4 @@
+import { withActiveCatalogMutation } from '@/lib/catalog-mutation'
 import { imageImportSchema, imageReferenceCreates, primaryReferenceId } from '@/lib/switch-image-references'
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
   try {
     const session = await auth()
     const { id } = await params
-    
+
     if (!session?.user?.id) {
       return NextResponse.json(
         { error: "Unauthorized" },
@@ -57,7 +58,7 @@ async function updateSwitchHandler(request: NextRequest, { params }: RouteParams
   try {
     const session = await auth()
     const { id } = await params
-    
+
     if (!session?.user?.id) {
       return NextResponse.json(
         { error: "Unauthorized" },
@@ -66,81 +67,83 @@ async function updateSwitchHandler(request: NextRequest, { params }: RouteParams
     }
 
     body = await request.json()
-    
-    // Verify the switch belongs to the user first to get current data
-    const switchItem = await prisma.switch.findFirst({
-      where: {
-        id,
-        userId: session.user.id,
-      },
-    })
 
-    if (!switchItem) {
-      return NextResponse.json(
-        { error: "Switch not found" },
-        { status: 404 }
-      )
-    }
-
-    // Rate limiting removed as imageUrl field is deprecated
-    
-    if (body && typeof body === 'object' && 'id' in body && body.id && body.id !== id) {
-      return NextResponse.json({ error: 'Collection Switch ID does not match the update target' }, { status: 400 })
-    }
-    const imageData = imageImportSchema.parse(body)
-    const referenceCreates = imageData.imageReferences === undefined ? undefined : imageReferenceCreates(imageData.imageReferences)
-    const validatedData = switchSchema.partial().parse(body)
-    
-    // Transform empty strings to null for optional fields
-    const transformedData = transformSwitchData(validatedData)
-
-    // Check if this switch is linked to a master switch
-    const masterSwitch = switchItem.masterSwitchId ? await prisma.masterSwitch.findUnique({
-      where: { id: switchItem.masterSwitchId }
-    }) : null;
-    
-    // Track which fields are modified from the master switch
-    const modifiedFields: string[] = masterSwitch ? computeMasterModifiedFields({ ...switchItem, ...transformedData }, masterSwitch) : []
-    const isModified = modifiedFields.length > 0
-
-    // Update the switch
-    const updatedSwitch = await prisma.$transaction(async tx => {
-      if (imageData.imageReferences !== undefined) {
-        // Remove only owned relations; master-attached records and media bytes
-        // survive. A reference import never acquires physical-file ownership.
-        await tx.switchImage.updateMany({ where: { switchId: id, masterSwitchId: { not: null } }, data: { switchId: null } })
-        await tx.switchImage.deleteMany({ where: { switchId: id, masterSwitchId: null } })
-      }
-      const updated = await tx.switch.update({
-        where: { id },
-        data: {
-          ...transformedData,
-          ...(imageData.imageUrl !== undefined ? { imageUrl: imageData.imageUrl || null } : {}),
-          ...(switchItem.masterSwitchId ? { isModified, modifiedFields } : {}),
-          ...(imageData.imageReferences !== undefined ? { primaryImageId: null, images: { create: referenceCreates! } } : {}),
+    return await withActiveCatalogMutation(prisma, null, async tx => {
+      // Verify the switch belongs to the user first to get current data
+      const switchItem = await tx.switch.findFirst({
+        where: {
+          id,
+          userId: session.user.id,
         },
-        include: { images: { orderBy: { order: 'asc' } } }
       })
-      if (!imageData.imageReferences?.length) return updated
-      return tx.switch.update({ where: { id }, data: { primaryImageId: primaryReferenceId(imageData.imageReferences, referenceCreates!) },
-        include: { images: { orderBy: { order: 'asc' } } } })
-    })
 
-    return NextResponse.json(updatedSwitch)
+      if (!switchItem) {
+        return NextResponse.json(
+          { error: "Switch not found" },
+          { status: 404 }
+        )
+      }
+
+      // Rate limiting removed as imageUrl field is deprecated
+
+      if (body && typeof body === 'object' && 'id' in body && body.id && body.id !== id) {
+        return NextResponse.json({ error: 'Collection Switch ID does not match the update target' }, { status: 400 })
+      }
+      const imageData = imageImportSchema.parse(body)
+      const referenceCreates = imageData.imageReferences === undefined ? undefined : imageReferenceCreates(imageData.imageReferences)
+      const validatedData = switchSchema.partial().parse(body)
+
+      // Transform empty strings to null for optional fields
+      const transformedData = transformSwitchData(validatedData)
+
+      // Check if this switch is linked to a master switch
+      const masterSwitch = switchItem.masterSwitchId ? await tx.masterSwitch.findUnique({
+        where: { id: switchItem.masterSwitchId }
+      }) : null;
+
+      // Track which fields are modified from the master switch
+      const modifiedFields: string[] = masterSwitch ? computeMasterModifiedFields({ ...switchItem, ...transformedData }, masterSwitch) : []
+      const isModified = modifiedFields.length > 0
+
+      // Update the switch
+      const updatedSwitch = await tx.$transaction(async tx => {
+        if (imageData.imageReferences !== undefined) {
+          // Remove only owned relations; master-attached records and media bytes
+          // survive. A reference import never acquires physical-file ownership.
+          await tx.switchImage.updateMany({ where: { switchId: id, masterSwitchId: { not: null } }, data: { switchId: null } })
+          await tx.switchImage.deleteMany({ where: { switchId: id, masterSwitchId: null } })
+        }
+        const updated = await tx.switch.update({
+          where: { id },
+          data: {
+            ...transformedData,
+            ...(imageData.imageUrl !== undefined ? { imageUrl: imageData.imageUrl || null } : {}),
+            ...(switchItem.masterSwitchId ? { isModified, modifiedFields } : {}),
+            ...(imageData.imageReferences !== undefined ? { primaryImageId: null, images: { create: referenceCreates! } } : {}),
+          },
+          include: { images: { orderBy: { order: 'asc' } } }
+        })
+        if (!imageData.imageReferences?.length) return updated
+        return tx.switch.update({ where: { id }, data: { primaryImageId: primaryReferenceId(imageData.imageReferences, referenceCreates!) },
+          include: { images: { orderBy: { order: 'asc' } } } })
+      })
+
+      return NextResponse.json(updatedSwitch)
+    })
   } catch (error) {
     if (error instanceof z.ZodError) {
       // Create user-friendly error messages for each validation issue
       const fieldErrors = error.errors.map(err => ({ field: err.path.join('.'), message: err.message }))
 
-      const errorMessage = fieldErrors.length === 1 
+      const errorMessage = fieldErrors.length === 1
         ? fieldErrors[0].message
         : `Please fix the following issues: ${fieldErrors.map(e => e.message).join(', ')}`
-      
+
       return NextResponse.json(
-        { 
+        {
           error: errorMessage,
           fieldErrors,
-          details: error.errors 
+          details: error.errors
         },
         { status: 400 }
       )
@@ -159,7 +162,7 @@ export async function DELETE(request: Request, { params }: RouteParams) {
   try {
     const session = await auth()
     const { id } = await params
-    
+
     if (!session?.user?.id) {
       return NextResponse.json(
         { error: "Unauthorized" },
@@ -190,7 +193,7 @@ export async function DELETE(request: Request, { params }: RouteParams) {
       // Update images that have a masterSwitchId to remove only the switchId
       // This preserves them for the master switch
       const imagesToPreserve = switchItem.images.filter(img => img.masterSwitchId)
-      
+
       if (imagesToPreserve.length > 0) {
         await prisma.switchImage.updateMany({
           where: {
@@ -206,7 +209,7 @@ export async function DELETE(request: Request, { params }: RouteParams) {
 
       // Delete images that are ONLY linked to this switch (no masterSwitchId)
       const imagesToDelete = switchItem.images.filter(img => !img.masterSwitchId)
-      
+
       if (imagesToDelete.length > 0) {
         await prisma.switchImage.deleteMany({
           where: {

@@ -1,3 +1,4 @@
+import { withActiveCatalogMutation } from '@/lib/catalog-mutation'
 import { quantitySchema } from '@/lib/validation'
 import { z } from 'zod'
 import { copyMasterFields } from '@/lib/master-switch-modifications'
@@ -21,6 +22,7 @@ export async function POST(
     try { body = text ? JSON.parse(text) : {} } catch { return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 }) }
     const { quantity } = z.object({ quantity: quantitySchema }).parse(body)
     const { id } = await params
+    return await withActiveCatalogMutation(prisma, id, async (prisma) => {
     
     // Get the master switch with its linked images
     const masterSwitch = await prisma.masterSwitch.findFirst({
@@ -161,6 +163,8 @@ export async function POST(
       message: 'Switch added to your collection',
       switchId: newSwitch.id
     })
+    })
+
   } catch (error) {
     if (error instanceof z.ZodError) return NextResponse.json({ error: error.errors[0]?.message }, { status: 400 })
     console.error('Error adding master switch to collection:', error)

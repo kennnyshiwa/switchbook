@@ -1,3 +1,5 @@
+import { resolveCanonicalMaster } from '@/lib/catalog-lifecycle'
+import { permanentRedirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
 import { MasterSwitchStatus } from '@prisma/client'
@@ -9,7 +11,9 @@ interface Props {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { id } = await params
+  const { id: requestedId } = await params
+  const canonical = await resolveCanonicalMaster(prisma, requestedId)
+  const id = canonical?.id || requestedId
 
   try {
     const masterSwitch = await prisma.masterSwitch.findFirst({
@@ -80,6 +84,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default function MasterSwitchDetailPage(props: Props) {
+export default async function MasterSwitchDetailPage(props: Props) {
+  const { id } = await props.params
+  const canonical = await resolveCanonicalMaster(prisma, id)
+  if (canonical && canonical.id !== id) permanentRedirect(`/switches/${canonical.id}`)
   return <MasterSwitchDetailPageClient {...props} />
 }

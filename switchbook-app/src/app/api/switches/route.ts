@@ -1,3 +1,4 @@
+import { withActiveCatalogMutation } from '@/lib/catalog-mutation'
 import { imageImportSchema, imageReferenceCreates, primaryReferenceId } from '@/lib/switch-image-references'
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
@@ -52,6 +53,7 @@ async function createSwitchHandler(request: NextRequest) {
 
     // If masterSwitchId is provided, verify it exists and is approved
     if (masterSwitchId) {
+    return await withActiveCatalogMutation(prisma, masterSwitchId, async (prisma) => {
       const masterSwitch = await prisma.masterSwitch.findUnique({
         where: { id: masterSwitchId },
         select: {
@@ -127,6 +129,7 @@ async function createSwitchHandler(request: NextRequest) {
       })
 
       return NextResponse.json(newSwitch)
+    })
     }
 
     // Create regular switch without master link
