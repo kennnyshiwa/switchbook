@@ -28,7 +28,9 @@
     "test:admin-browser": "tsx --test tests/admin-master-switch-cardinality.browser.ts",
     "test:admin-force-curve-browser": "tsx --test tests/admin-force-curve-performance.browser.ts",
     "test:admin-integrations-browser": "tsx --test tests/admin-integrations.browser.ts",
-    "test:force-curves-db": "tsx tests/force-curves.db.ts"
+    "test:force-curves-db": "tsx tests/force-curves.db.ts",
+    "e2e": "playwright test",
+    "e2e:seed": "tsx e2e/seed.ts"
   },
   "keywords": [],
   "author": "",
@@ -78,6 +80,7 @@
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "^12.1.0",
+    "@playwright/test": "^1.66.0",
     "@types/lodash": "^4.17.17",
     "esbuild": "^0.27.1",
     "eslint": "^9.28.0",
