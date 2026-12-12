@@ -70,7 +70,7 @@ services:
       - uploads:/app/public/uploads
     command: >
       sh -c "
-        prisma migrate deploy &&
+        node node_modules/prisma/build/index.js migrate deploy &&
         node server.js
       "
 

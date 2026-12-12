@@ -35,7 +35,10 @@
   "license": "ISC",
   "type": "commonjs",
   "overrides": {
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.5",
+    "postcss": "$postcss",
+    "effect": "^3.22.1",
+    "deepmerge-ts": "^8.0.0"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
@@ -58,7 +61,7 @@
     "jsonwebtoken": "^9.0.2",
     "lodash": "^4.17.21",
     "mailgun.js": "^12.0.2",
-    "next": "^15.5.28",
+    "next": "^15.5.29",
     "next-auth": "^5.0.0-beta.32",
     "postcss": "^8.5.26",
     "prisma": "^6.19.3",
@@ -78,7 +81,7 @@
     "@types/lodash": "^4.17.17",
     "esbuild": "^0.27.1",
     "eslint": "^9.28.0",
-    "eslint-config-next": "^15.5.28",
+    "eslint-config-next": "^15.5.29",
     "playwright-core": "^1.51.1",
     "tsx": "^4.20.3"
   }

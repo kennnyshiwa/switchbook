@@ -4,8 +4,8 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 
 const mergeAccountsSchema = z.object({
-  sourceUserId: z.string().min(1, "Source user ID is required"),
-  targetUserId: z.string().min(1, "Target user ID is required"),
+  sourceUserId: z.string().min(1, "Source user ID is required").max(200),
+  targetUserId: z.string().min(1, "Target user ID is required").max(200),
 })
 
 export async function POST(request: Request) {

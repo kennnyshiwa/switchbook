@@ -83,7 +83,7 @@ const editSuggestionSchema = z.object({
   frankenStem: optionalString,
   clickType: z.enum(['CLICK_LEAF', 'CLICK_BAR', 'CLICK_JACKET']).optional().nullable(),
   editReason: z.string().min(10),
-  changedFields: z.array(z.string()).min(1),
+  changedFields: z.array(z.string().max(100)).min(1).max(100),
 })
 
 export async function POST(
