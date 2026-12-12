@@ -4,6 +4,7 @@ import { auditPartner, requirePartner } from '@/lib/partner-api/auth'
 import { errorResponse, PartnerApiError } from '@/lib/partner-api/errors'
 import { correctionSchema } from '@/lib/partner-api/schemas'
 import { runIdempotentTransaction, storedPartnerError } from '@/lib/partner-api/idempotency'
+import { z } from '@/lib/zod'
 
 const ALLOWED_FIELDS = new Set(['name','chineseName','manufacturer','type','technology','initialForce','actuationForce','tactileForce','bottomOutForce','preTravel','bottomOut','tactilePosition','springWeight','springLength','progressiveSpring','doubleStage','compatibility','topHousing','bottomHousing','stem','topHousingColor','bottomHousingColor','stemColor','stemShape','markings','magnetOrientation','magnetPosition','magnetPolarity','initialMagneticFlux','bottomOutMagneticFlux','pcbThickness','notes'])
 
@@ -15,7 +16,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const partner = principal
     const { id } = await params
     const parsed = correctionSchema.safeParse(await request.json())
-    if (!parsed.success) throw new PartnerApiError(400, 'validation_error', 'Invalid correction', parsed.error.flatten())
+    if (!parsed.success) throw new PartnerApiError(400, 'validation_error', 'Invalid correction', z.flattenError(parsed.error))
     const invalidFields = Object.keys(parsed.data.changes).filter(field => !ALLOWED_FIELDS.has(field))
     if (invalidFields.length) throw new PartnerApiError(400, 'invalid_fields', 'Correction includes unsupported fields', { fields: invalidFields })
     const result = await runIdempotentTransaction(principal.applicationId, request.headers.get('idempotency-key'), parsed.data, async tx => {

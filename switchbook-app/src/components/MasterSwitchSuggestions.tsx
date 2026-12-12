@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { UseFormSetValue } from 'react-hook-form'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { switchSchema } from '@/lib/validation'
 import { masterFieldsToForm } from '@/lib/master-switch-form'
 import { MASTER_TRACKED_FIELDS } from '@/lib/master-switch-modifications'

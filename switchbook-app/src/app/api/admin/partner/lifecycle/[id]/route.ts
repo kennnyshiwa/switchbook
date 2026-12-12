@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { Prisma } from '@prisma/client'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -17,7 +17,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const session = await auth()
     if (!session?.user?.id || session.user.role !== 'ADMIN') throw new PartnerApiError(403, 'forbidden', 'Administrator access required')
     const parsed = schema.safeParse(await request.json())
-    if (!parsed.success) throw new PartnerApiError(400, 'validation_error', 'Invalid lifecycle transition', parsed.error.flatten())
+    if (!parsed.success) throw new PartnerApiError(400, 'validation_error', 'Invalid lifecycle transition', z.flattenError(parsed.error))
     const { id } = await params
     let updated
     for (let attempt = 0; attempt < 3; attempt++) {

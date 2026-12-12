@@ -3,7 +3,7 @@ import { copyMasterFields } from '@/lib/master-switch-modifications'
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 
 const linkSchema = z.object({
   userSwitchId: z.string().min(1, 'User switch ID is required').max(200)
@@ -129,7 +129,7 @@ export async function POST(
     
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Invalid request data', details: error.errors },
+        { error: 'Invalid request data', details: error.issues },
         { status: 400 }
       )
     }

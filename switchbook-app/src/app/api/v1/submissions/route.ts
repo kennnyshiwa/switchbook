@@ -7,6 +7,7 @@ import { errorResponse, PartnerApiError } from '@/lib/partner-api/errors'
 import { proposedSwitchSchema } from '@/lib/partner-api/schemas'
 import { runIdempotentTransaction, storedPartnerError } from '@/lib/partner-api/idempotency'
 import { associateSubmissionPhotos, photoOutcome } from '@/lib/partner-api/submission-photos'
+import { z } from '@/lib/zod'
 
 export async function POST(request: Request) {
   const requestId = request.headers.get('x-request-id') || crypto.randomUUID()
@@ -16,7 +17,7 @@ export async function POST(request: Request) {
     const partner = principal
     const json = await request.json()
     const parsed = proposedSwitchSchema.safeParse(json)
-    if (!parsed.success) throw new PartnerApiError(400, 'validation_error', 'Invalid switch proposal', parsed.error.flatten())
+    if (!parsed.success) throw new PartnerApiError(400, 'validation_error', 'Invalid switch proposal', z.flattenError(parsed.error))
     const { photos, submissionNotes: _submissionNotes, confirmNotDuplicate: _confirm, ...fields } = parsed.data
     const result = await runIdempotentTransaction(principal.applicationId, request.headers.get('idempotency-key'), parsed.data, async tx => {
       const possible = await tx.masterSwitch.findMany({

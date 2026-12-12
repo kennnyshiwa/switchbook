@@ -2,7 +2,7 @@
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import { isParsableUrl, z } from '@/lib/zod';
 import ManufacturerAutocomplete from './ManufacturerAutocomplete';
 import { useState, useEffect } from 'react';
 import { getMaterials } from '@/utils/materials';
@@ -49,7 +49,7 @@ const masterSwitchSubmissionSchema = z.object({
   
   // Additional info
   notes: z.string().optional(),
-  imageUrl: z.union([z.string().url('Invalid URL'), z.literal('')]).optional(),
+  imageUrl: z.union([z.string().refine(isParsableUrl, 'Invalid URL'), z.literal('')]).optional(),
   
   // Color and shape fields
   topHousingColor: z.string().optional(),

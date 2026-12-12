@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { isParsableUrl, z } from '@/lib/zod'
 
 const optionalText = z.string().trim().max(2000).nullable().optional()
 export const proposedSwitchSchema = z.object({
@@ -17,7 +17,7 @@ export const proposedSwitchSchema = z.object({
   magnetOrientation: optionalText, magnetPosition: optionalText, magnetPolarity: optionalText,
   initialMagneticFlux: z.number().nullable().optional(), bottomOutMagneticFlux: z.number().nullable().optional(), pcbThickness: optionalText,
   notes: optionalText,
-  photos: z.array(z.object({ url: z.string().url().max(2048), alt: z.string().trim().min(1).max(500), sourceUrl: z.string().url().max(2048).optional(), license: z.string().max(100).optional(), attribution: z.string().max(500).optional() })).max(8).default([]),
+  photos: z.array(z.object({ url: z.string().refine(isParsableUrl, 'Invalid url').max(2048), alt: z.string().trim().min(1).max(500), sourceUrl: z.string().refine(isParsableUrl, 'Invalid url').max(2048).optional(), license: z.string().max(100).optional(), attribution: z.string().max(500).optional() })).max(8).default([]),
   submissionNotes: z.string().trim().min(10).max(4000),
   confirmNotDuplicate: z.boolean().default(false),
 })

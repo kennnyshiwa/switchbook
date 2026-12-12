@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { sendUserPasswordResetEmail } from "@/lib/email"
 import { passwordResetRequestSchema } from "@/lib/validation"
-import { z } from "zod"
+import { z } from "@/lib/zod"
 import { withRateLimit } from "@/lib/with-rate-limit"
 import { strictRateLimit } from "@/lib/rate-limit"
 

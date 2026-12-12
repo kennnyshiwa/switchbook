@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 
 // References only: importing never reads a path or fetches a URL. Local paths
 // must remain inside public uploads; remote references must be HTTP(S).

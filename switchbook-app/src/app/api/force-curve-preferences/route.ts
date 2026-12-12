@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { z } from 'zod'
+import { isParsableUrl, z } from '@/lib/zod'
 
 // Allowed domains for force curve URLs to prevent SSRF
 const ALLOWED_DOMAINS = [
@@ -14,7 +14,7 @@ const PreferenceSchema = z.object({
   switchName: z.string().min(1),
   manufacturer: z.string().nullable().optional(),
   selectedFolder: z.string().min(1),
-  selectedUrl: z.string().url().refine((url) => {
+  selectedUrl: z.string().refine(isParsableUrl, 'Invalid url').refine((url) => {
     try {
       const urlObj = new URL(url)
       return ALLOWED_DOMAINS.includes(urlObj.hostname)
@@ -75,8 +75,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(preference)
   } catch (error) {
     if (error instanceof z.ZodError) {
-      console.error('Validation error:', error.errors)
-      return NextResponse.json({ error: 'Invalid data', details: error.errors }, { status: 400 })
+      console.error('Validation error:', error.issues)
+      return NextResponse.json({ error: 'Invalid data', details: error.issues }, { status: 400 })
     }
     console.error('Error saving force curve preference:', error)
     console.error('Error details:', {

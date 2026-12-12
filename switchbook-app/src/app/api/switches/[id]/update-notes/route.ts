@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { switchSchema } from '@/lib/validation'
 import { computeMasterModifiedFields } from '@/lib/master-switch-modifications'
 const updateNotesSchema = switchSchema.pick({ notes: true, personalNotes: true })
@@ -52,7 +52,7 @@ export async function PATCH(
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: error.errors[0]?.message || 'Invalid request data', details: error.errors },
+        { error: error.issues[0]?.message || 'Invalid request data', details: error.issues },
         { status: 400 }
       )
     }

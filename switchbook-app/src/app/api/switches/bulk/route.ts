@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { switchSchema } from "@/lib/validation"
-import { z } from "zod"
+import { z } from "@/lib/zod"
 import { transformSwitchData } from "@/utils/dataTransform"
 import { BulkOperationMonitor } from "@/lib/performance-monitor"
 
@@ -170,7 +170,7 @@ async function bulkCreateHandler(request: NextRequest) {
 
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: "Invalid input data", details: error.errors },
+        { error: "Invalid input data", details: error.issues },
         { status: 400 }
       )
     }
@@ -279,7 +279,7 @@ async function bulkUpdateHandler(request: NextRequest) {
 
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: "Invalid input data", details: error.errors },
+        { error: "Invalid input data", details: error.issues },
         { status: 400 }
       )
     }

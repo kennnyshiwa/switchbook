@@ -1,6 +1,6 @@
 import { withActiveCatalogMutation } from '@/lib/catalog-mutation'
 import { quantitySchema } from '@/lib/validation'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { copyMasterFields } from '@/lib/master-switch-modifications'
 import { NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
@@ -166,7 +166,7 @@ export async function POST(
     })
 
   } catch (error) {
-    if (error instanceof z.ZodError) return NextResponse.json({ error: error.errors[0]?.message }, { status: 400 })
+    if (error instanceof z.ZodError) return NextResponse.json({ error: error.issues[0]?.message }, { status: 400 })
     console.error('Error adding master switch to collection:', error)
     return NextResponse.json(
       { error: 'Failed to add switch to collection' },

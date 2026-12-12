@@ -3,7 +3,7 @@ import { catalogWriteConflict } from '@/lib/catalog-lifecycle'
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { sendEditSuggestionRejectionEmail } from '@/lib/email'
 import { resolvePartnerCorrection } from '@/lib/partner-api/moderation'
 
@@ -103,7 +103,7 @@ export async function POST(
 
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Invalid request data', details: error.errors },
+        { error: 'Invalid request data', details: error.issues },
         { status: 400 }
       )
     }

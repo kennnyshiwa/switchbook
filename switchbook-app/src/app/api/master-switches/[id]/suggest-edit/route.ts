@@ -2,7 +2,7 @@ import { withActiveCatalogMutation } from '@/lib/catalog-mutation'
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { MasterSwitchStatus } from '@prisma/client'
 import { sendAdminEditSuggestionEmail } from '@/lib/email'
 
@@ -10,7 +10,7 @@ import { sendAdminEditSuggestionEmail } from '@/lib/email'
 const optionalString = z.preprocess((val) => {
   if (val === null || val === undefined || val === '') return null;
   return String(val);
-}, z.string().nullable().optional());
+}, z.string().nullable());
 
 function isValidMasterSwitchImageValue(value: string) {
   if (value.startsWith('/uploads/')) {
@@ -69,7 +69,7 @@ const editSuggestionSchema = z.object({
       return normalized;
     }
     return null;
-  }, z.string().nullable().optional()),
+  }, z.string().nullable()),
   topHousing: optionalString,
   bottomHousing: optionalString,
   stem: optionalString,
@@ -107,7 +107,7 @@ export async function POST(
       console.error('Validation error:', error);
       if (error instanceof z.ZodError) {
         return NextResponse.json(
-          { error: 'Validation failed', details: error.errors },
+          { error: 'Validation failed', details: error.issues },
           { status: 400 }
         );
       }
@@ -247,7 +247,7 @@ export async function POST(
     
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Invalid submission data', details: error.errors },
+        { error: 'Invalid submission data', details: error.issues },
         { status: 400 }
       )
     }

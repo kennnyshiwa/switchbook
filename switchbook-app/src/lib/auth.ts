@@ -4,7 +4,7 @@ import { discordProvider } from "@/lib/discord-provider"
 import { PrismaAdapter } from "@auth/prisma-adapter"
 import { prisma } from "@/lib/prisma"
 import bcrypt from "bcryptjs"
-import { z } from "zod"
+import { z } from "@/lib/zod"
 import { UserRole } from "@prisma/client"
 import { addUserToMailingList } from "@/lib/email"
 

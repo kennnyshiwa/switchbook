@@ -1,7 +1,7 @@
 'use client'
 
 import { UseFormRegister, FieldErrors, UseFormSetValue, UseFormWatch } from 'react-hook-form'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { switchSchema } from '@/lib/validation'
 import ManufacturerAutocomplete from './ManufacturerAutocomplete'
 import TagsInputWithAutocomplete from './TagsInputWithAutocomplete'

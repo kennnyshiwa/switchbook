@@ -1,7 +1,7 @@
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { NextResponse } from "next/server"
-import { z } from "zod"
+import { z } from "@/lib/zod"
 
 const mergeAccountsSchema = z.object({
   sourceUserId: z.string().min(1, "Source user ID is required").max(200),
@@ -117,7 +117,7 @@ export async function POST(request: Request) {
     if (error instanceof z.ZodError) {
       return NextResponse.json({ 
         error: "Invalid request data", 
-        details: error.errors 
+        details: error.issues 
       }, { status: 400 })
     }
     

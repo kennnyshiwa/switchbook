@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { switchSchema } from "@/lib/validation"
-import { z } from "zod"
+import { z } from "@/lib/zod"
 import { transformSwitchData } from "@/utils/dataTransform"
 import { computeMasterModifiedFields, MASTER_TRACKED_SELECT, copyMasterFields } from "@/lib/master-switch-modifications"
 import { withSmartRateLimit } from "@/lib/with-rate-limit"
@@ -149,7 +149,7 @@ async function createSwitchHandler(request: NextRequest) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       // Create user-friendly error messages for each validation issue
-      const fieldErrors = error.errors.map(err => ({ field: err.path.join('.'), message: err.message }))
+      const fieldErrors = error.issues.map(err => ({ field: err.path.join('.'), message: err.message }))
 
       const errorMessage = fieldErrors.length === 1 
         ? fieldErrors[0].message
@@ -159,7 +159,7 @@ async function createSwitchHandler(request: NextRequest) {
         { 
           error: errorMessage,
           fieldErrors,
-          details: error.errors 
+          details: error.issues 
         },
         { status: 400 }
       )

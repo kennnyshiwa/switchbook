@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { z } from 'zod'
+import { z, ZOD3_CUID } from '@/lib/zod'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { adminActor, bulkApproveForceCurveReviews, deferForceCurveReviews, isSameOriginMutation, linkSourceReview, linkSourceReviewGroup, resolveForceCurveReview, resolveNoMatchGroup, verifyReviewMetadata } from '@/lib/admin-force-curves'
@@ -7,15 +7,15 @@ import { getForceCurveReviewQueuePage, invalidateForceCurveReviewQueue } from '@
 import { forceCurveReviewFailureStatus } from '@/lib/admin-force-curve-attach-feedback'
 import { loadSwitchesDBExactInventory } from '@/lib/admin-force-curve-switchesdb-inventory'
 
-const linkSchema = z.object({ reviewId: z.string().cuid(), masterSwitchId: z.string().cuid(), catalogEntryId: z.string().cuid() }).strict()
+const linkSchema = z.object({ reviewId: z.string().regex(ZOD3_CUID, 'Invalid cuid'), masterSwitchId: z.string().regex(ZOD3_CUID, 'Invalid cuid'), catalogEntryId: z.string().regex(ZOD3_CUID, 'Invalid cuid') }).strict()
 const compatibilityOverrideSchema=z.object({acknowledged:z.literal(true),reason:z.string().trim().min(3).max(1000)}).strict()
-const groupLinkSchema = z.object({ reviewIds:z.array(z.string().cuid()).min(1).max(100),masterSwitchId:z.string().cuid(),catalogEntryId:z.string().cuid(),compatibilityOverride:compatibilityOverrideSchema.optional()}).strict()
-const verifySchema = z.object({ reviewId: z.string().cuid(), catalogEntryId: z.string().cuid(), manufacturer: z.string().trim().min(1).max(120), technology: z.enum(['MECHANICAL','OPTICAL','MAGNETIC','INDUCTIVE','ELECTRO_CAPACITIVE']) }).strict()
-const resolutionSchema = z.object({ reviewId: z.string().cuid(), resolution: z.enum(['MANUALLY_APPROVED','REJECTED','NO_MATCH']), catalogEntryId: z.string().cuid().optional(), reason: z.string().trim().max(1000).optional() }).strict()
+const groupLinkSchema = z.object({ reviewIds:z.array(z.string().regex(ZOD3_CUID, 'Invalid cuid')).min(1).max(100),masterSwitchId:z.string().regex(ZOD3_CUID, 'Invalid cuid'),catalogEntryId:z.string().regex(ZOD3_CUID, 'Invalid cuid'),compatibilityOverride:compatibilityOverrideSchema.optional()}).strict()
+const verifySchema = z.object({ reviewId: z.string().regex(ZOD3_CUID, 'Invalid cuid'), catalogEntryId: z.string().regex(ZOD3_CUID, 'Invalid cuid'), manufacturer: z.string().trim().min(1).max(120), technology: z.enum(['MECHANICAL','OPTICAL','MAGNETIC','INDUCTIVE','ELECTRO_CAPACITIVE']) }).strict()
+const resolutionSchema = z.object({ reviewId: z.string().regex(ZOD3_CUID, 'Invalid cuid'), resolution: z.enum(['MANUALLY_APPROVED','REJECTED','NO_MATCH']), catalogEntryId: z.string().regex(ZOD3_CUID, 'Invalid cuid').optional(), reason: z.string().trim().max(1000).optional() }).strict()
 const queueActionSchema = z.discriminatedUnion('action',[
-  z.object({action:z.literal('DEFER'),reviewIds:z.array(z.string().cuid()).min(1).max(100),reason:z.string().trim().max(1000).optional()}).strict(),
-  z.object({action:z.literal('BULK_APPROVE'),reviewIds:z.array(z.string().cuid()).min(1).max(100),catalogEntryId:z.string().cuid(),reason:z.string().trim().max(1000).optional()}).strict(),
-  z.object({action:z.literal('GROUP_NO_MATCH'),reviewIds:z.array(z.string().cuid()).min(1).max(100),reason:z.string().trim().max(1000).optional()}).strict(),
+  z.object({action:z.literal('DEFER'),reviewIds:z.array(z.string().regex(ZOD3_CUID, 'Invalid cuid')).min(1).max(100),reason:z.string().trim().max(1000).optional()}).strict(),
+  z.object({action:z.literal('BULK_APPROVE'),reviewIds:z.array(z.string().regex(ZOD3_CUID, 'Invalid cuid')).min(1).max(100),catalogEntryId:z.string().regex(ZOD3_CUID, 'Invalid cuid'),reason:z.string().trim().max(1000).optional()}).strict(),
+  z.object({action:z.literal('GROUP_NO_MATCH'),reviewIds:z.array(z.string().regex(ZOD3_CUID, 'Invalid cuid')).min(1).max(100),reason:z.string().trim().max(1000).optional()}).strict(),
 ])
 
 async function actor() { return adminActor(await auth()) }

@@ -1,9 +1,9 @@
-import { z } from 'zod'
+import { z, ZOD3_DATETIME } from '@/lib/zod'
 import { prisma } from '@/lib/prisma'
 import { AdminIntegrationStore } from '@/lib/admin-integrations'
 import { noStoreJson, requireIntegrationAdmin, safeIntegrationError } from '@/lib/admin-integration-http'
 
-const schema = z.object({ revokeExisting: z.boolean(), expiresAt: z.string().datetime().nullable() }).strict()
+const schema = z.object({ revokeExisting: z.boolean(), expiresAt: z.string().regex(ZOD3_DATETIME, 'Invalid datetime').nullable() }).strict()
 
 export async function POST(request: Request & { nextUrl: { origin: string } }, { params }: { params: Promise<{ id: string }> }) {
   const access = await requireIntegrationAdmin(request)

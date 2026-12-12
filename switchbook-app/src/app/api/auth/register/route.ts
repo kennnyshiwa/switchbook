@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs"
 import { prisma } from "@/lib/prisma"
 import { registerSchema } from "@/lib/validation"
 import { sendVerificationEmail, addUserToMailingList } from "@/lib/email"
-import { z } from "zod"
+import { z } from "@/lib/zod"
 import { withRateLimit } from "@/lib/with-rate-limit"
 import { authRateLimit } from "@/lib/rate-limit"
 
@@ -89,7 +89,7 @@ async function registerHandler(request: NextRequest) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: "Invalid input", details: error.errors },
+        { error: "Invalid input", details: error.issues },
         { status: 400 }
       )
     }

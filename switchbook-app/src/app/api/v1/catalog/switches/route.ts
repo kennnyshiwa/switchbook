@@ -1,5 +1,5 @@
 import { MasterSwitchStatus, Prisma } from '@prisma/client'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { prisma } from '@/lib/prisma'
 import { auditPartner, requirePartner } from '@/lib/partner-api/auth'
 import { errorResponse, PartnerApiError } from '@/lib/partner-api/errors'
@@ -22,7 +22,7 @@ export async function GET(request: Request) {
   try {
     const principal = await requirePartner(request, ['catalog:read'])
     const parsed = querySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams))
-    if (!parsed.success) throw new PartnerApiError(400, 'invalid_request', 'Invalid catalog query', parsed.error.flatten())
+    if (!parsed.success) throw new PartnerApiError(400, 'invalid_request', 'Invalid catalog query', z.flattenError(parsed.error))
     const { q, manufacturer, type, technology, cursor, limit, sort, order } = parsed.data
     const where: Prisma.MasterSwitchWhereInput = {
       status: MasterSwitchStatus.APPROVED,

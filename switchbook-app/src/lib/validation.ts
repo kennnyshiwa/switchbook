@@ -1,4 +1,4 @@
-import { z } from "zod"
+import { z } from "@/lib/zod"
 
 export const registerSchema = z.object({
   email: z.string().max(254).email("Invalid email address"),
@@ -49,8 +49,8 @@ export const quantitySchema = z.preprocess(value => {
     return /^[+-]?\d+(\.\d+)?$/.test(trimmed) ? Number(trimmed) : value
   }
   return value
-}, z.number({ invalid_type_error: 'Quantity must be a whole number' })
-  .int('Quantity must be a whole number')
+}, z.number({ error: issue => issue.input === undefined ? undefined : 'Quantity must be a whole number' })
+  .refine(Number.isInteger, 'Quantity must be a whole number')
   .min(0, 'Quantity cannot be negative')
   .max(QUANTITY_MAX, 'Quantity is too large')
   .nullable()
