@@ -61,7 +61,14 @@ export async function GET(request: Request) {
     // Parse query parameters
     const { searchParams } = new URL(request.url)
     const params = Object.fromEntries(searchParams.entries())
-    
+    const parsed = querySchema.safeParse(params)
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: 'Invalid query parameters', details: parsed.error.issues },
+        { status: 400 }
+      )
+    }
+
     const { 
       page, 
       limit, 
@@ -104,7 +111,7 @@ export async function GET(request: Request) {
       bottomOutMagneticFluxMax,
       sort,
       order 
-    } = querySchema.parse(params)
+    } = parsed.data
 
     // Build where clause
     const where: Prisma.MasterSwitchWhereInput = {
