@@ -70,6 +70,18 @@ test.describe('public', () => {
     expect(oversized.status()).toBe(413)
     expect(await oversized.json()).toEqual({ error: 'Request body too large' })
   })
+
+  test('invalid master switch query params get a 400 with validation details', async ({ request }) => {
+    for (const query of ['sort=bogus', 'order=sideways']) {
+      const response = await request.get('/api/master-switches?' + query)
+      expect(response.status()).toBe(400)
+      const body = await response.json()
+      expect(body.error).toBe('Invalid query parameters')
+      expect(body.details[0].path).toEqual([query.split('=')[0]])
+    }
+    const valid = await request.get('/api/master-switches?sort=name&order=desc')
+    expect(valid.status()).toBe(200)
+  })
 })
 
 test.describe.serial('signed in', () => {
