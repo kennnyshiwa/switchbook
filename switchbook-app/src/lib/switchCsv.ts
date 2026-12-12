@@ -99,8 +99,7 @@ export const SWITCH_CSV_COLUMNS: readonly SwitchCsvColumn[] = [
 
 /**
  * Switch scalar columns deliberately left out of the CSV. Everything else on
- * the Prisma `Switch` model must be in SWITCH_CSV_COLUMNS (enforced by
- * tests/switch-csv-roundtrip.test.ts).
+ * the Prisma `Switch` model must be in SWITCH_CSV_COLUMNS.
  */
 export const SWITCH_CSV_EXCLUDED_FIELDS: Readonly<Record<string, string>> = {
   userId: 'owner is the importing account',

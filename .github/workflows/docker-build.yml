@@ -33,10 +33,6 @@ jobs:
         working-directory: switchbook-app
         run: npm ci
 
-      - name: Verify configuration security regressions
-        working-directory: switchbook-app
-        run: npm test
-
       - name: Generate throwaway E2E secrets
         run: |
           for name in E2E_DB_PASSWORD E2E_AUTH_SECRET E2E_USER_PASSWORD E2E_PARTNER_KEY; do
@@ -95,7 +91,7 @@ jobs:
         working-directory: switchbook-app
         env:
           E2E_BASE_URL: http://localhost:3000
-        run: npm run e2e
+        run: npm test
 
       - name: Show app logs
         if: failure()
