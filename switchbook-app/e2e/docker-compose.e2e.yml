@@ -39,7 +39,7 @@ services:
       NEXTAUTH_URL: http://localhost:3000
       NEXTAUTH_SECRET: ${E2E_AUTH_SECRET:?E2E_AUTH_SECRET is required}
       DISCORD_CLIENT_ID: e2e-dummy-client
-      DISCORD_CLIENT_SECRET: e2e-dummy-secret
+      DISCORD_CLIENT_SECRET: ${E2E_DISCORD_SECRET:?E2E_DISCORD_SECRET is required}
       REDIS_URL: redis://redis:6379
       PARTNER_SECRET_ENCRYPTION_KEY: ${E2E_PARTNER_KEY:?E2E_PARTNER_KEY is required}
       PARTNER_OIDC_ISSUER: http://localhost:3000
