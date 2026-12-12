@@ -24,7 +24,7 @@ export const imageReferenceSchema = z.object({
   size: z.number().int().nonnegative().max(2147483647).nullable().optional(),
 }).strict()
 // Do not impose the upload slot limit on legacy snapshots: no bytes are uploaded.
-export const imageReferencesSchema = z.array(imageReferenceSchema).refine(
+export const imageReferencesSchema = z.array(imageReferenceSchema).max(200).refine(
   images => images.filter(image => image.primary).length <= 1, 'A gallery can have only one primary image')
 export const imageImportSchema = z.object({
   imageReferences: imageReferencesSchema.optional(),

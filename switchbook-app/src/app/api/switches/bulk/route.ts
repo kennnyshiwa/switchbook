@@ -21,12 +21,12 @@ const activeBulkOperations = new Map<string, number>()
 const bulkCreateSchema = z.object({
   switches: z.array(switchSchema.extend({ imageReferences: z.never().optional(), imageUrl: z.never().optional() })).max(BULK_CONFIG.MAX_SWITCHES_PER_REQUEST,
     `Maximum ${BULK_CONFIG.MAX_SWITCHES_PER_REQUEST} switches per request`),
-  batchId: z.string().optional(), // For tracking multi-batch uploads
+  batchId: z.string().max(200).optional(), // For tracking multi-batch uploads
 })
 
 const bulkUpdateSchema = z.object({
   switches: z.array(switchSchema.partial().extend({
-    id: z.string(), // Required for updates
+    id: z.string().max(200), // Required for updates
     imageReferences: z.never().optional(), imageUrl: z.never().optional(),
   })).max(BULK_CONFIG.MAX_SWITCHES_PER_REQUEST, 
     `Maximum ${BULK_CONFIG.MAX_SWITCHES_PER_REQUEST} switches per request`),

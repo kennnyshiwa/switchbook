@@ -23,6 +23,10 @@ RUN npx prisma generate
 RUN npm run build
 RUN npm run build:force-curves-sync
 
+# Stage the locked local Prisma CLI (and only its runtime dependencies) for the
+# migrations the container runs at startup.
+RUN node scripts/stage-prisma-cli.cjs /prisma-cli
+
 # Production stage
 FROM node:20-alpine AS runner
 
@@ -35,15 +39,19 @@ RUN adduser -S nextjs -u 1001
 # Install dependencies for runtime
 RUN apk add --no-cache libc6-compat
 
-# The container runs database migrations before startup. Keep the CLI pinned
-# and baked into the image so production never resolves a registry "latest".
-RUN npm install --global prisma@6.19.0 && \
-    prisma --version | grep -Eq '^prisma +: 6\.19\.0$'
+# The npm shipped with node:20-alpine bundles a vulnerable node-tar
+# (CVE-2026-59873); npm 10.9.11 bundles a fixed one. npm itself is kept because
+# update-switchesdb.sh runs "npm run force-curves:sync" inside this container.
+RUN npm install --global npm@10.9.11 && npm cache clean --force
 
 # Copy built application
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
+# Prisma CLI for "prisma migrate deploy" at container start (locked local version, no global install)
+COPY --from=builder /prisma-cli/node_modules ./node_modules
+# Keep a "prisma" command on PATH (a symlink to the local CLI, not a global install)
+RUN ln -s /app/node_modules/prisma/build/index.js /usr/local/bin/prisma
 COPY --chown=nextjs:nodejs --from=builder /app/prisma ./prisma
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/scripts/repair-kailh-infinite-merge.cjs ./dist/repair-kailh-infinite-merge.cjs

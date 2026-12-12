@@ -6,7 +6,7 @@ import { prisma } from '@/lib/prisma'
 import { z } from 'zod'
 
 const linkSchema = z.object({
-  userSwitchId: z.string().min(1, 'User switch ID is required')
+  userSwitchId: z.string().min(1, 'User switch ID is required').max(200)
 })
 
 export async function POST(

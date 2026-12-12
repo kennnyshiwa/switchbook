@@ -1,8 +1,20 @@
 import { auth } from "@/lib/auth"
 import { NextResponse } from "next/server"
 
+// Zod 3 validates every element of an oversized array before .max() rejects it,
+// so cap JSON request bodies up front. Multipart uploads are bounded by nginx
+// and their own route checks.
+const MAX_JSON_BODY_BYTES = 10 * 1024 * 1024
+
 export default auth((req) => {
   const pathname = req.nextUrl.pathname
+
+  if (pathname.startsWith("/api") && (req.headers.get("content-type") ?? "").toLowerCase().includes("json")) {
+    const declaredLength = Number(req.headers.get("content-length") ?? 0)
+    if (declaredLength > MAX_JSON_BODY_BYTES) {
+      return NextResponse.json({ error: "Request body too large" }, { status: 413 })
+    }
+  }
   const isLoggedIn = !!req.auth
   const userRole = req.auth?.user?.role
   const isAuthPage = pathname.startsWith("/auth")

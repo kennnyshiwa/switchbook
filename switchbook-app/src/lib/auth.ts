@@ -9,8 +9,8 @@ import { UserRole } from "@prisma/client"
 import { addUserToMailingList } from "@/lib/email"
 
 const loginSchema = z.object({
-  username: z.string().min(1),
-  password: z.string().min(1),
+  username: z.string().min(1).max(254),
+  password: z.string().min(1).max(1024),
 })
 
 export const { handlers, signIn, signOut, auth } = NextAuth({

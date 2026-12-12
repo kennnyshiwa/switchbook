@@ -1,19 +1,20 @@
 import { z } from "zod"
 
 export const registerSchema = z.object({
-  email: z.string().email("Invalid email address"),
+  email: z.string().max(254).email("Invalid email address"),
   username: z.string()
     .min(3, "Username must be at least 3 characters")
     .max(20, "Username must be less than 20 characters")
     .regex(/^[a-zA-Z0-9_]+$/, "Username can only contain letters, numbers and underscores"),
   password: z.string()
     .min(8, "Password must be at least 8 characters")
+    .max(1024, "Password is too long")
     .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, "Password must contain at least one uppercase letter, one lowercase letter, and one number"),
 })
 
 export const loginSchema = z.object({
-  username: z.string().min(1, "Username is required"),
-  password: z.string().min(1, "Password is required"),
+  username: z.string().min(1, "Username is required").max(254),
+  password: z.string().min(1, "Password is required").max(1024),
 })
 
 export const QUANTITY_MAX = 1_000_000
@@ -90,7 +91,7 @@ export const switchSchema = z.object({
   tactilePosition: optionalMeasurement,
   dateObtained: optionalText.refine(value => !value || !Number.isNaN(new Date(value).getTime()), "Invalid date"),
   // Absent means "leave unchanged" on update; creates get the column default [].
-  personalTags: z.array(z.string()).optional(),
+  personalTags: z.array(z.string()).max(500).optional(),
   quantity: quantitySchema,
   topHousingColor: optionalText,
   bottomHousingColor: optionalText,
@@ -100,22 +101,24 @@ export const switchSchema = z.object({
 })
 
 export const passwordResetRequestSchema = z.object({
-  email: z.string().email("Invalid email address"),
+  email: z.string().max(254).email("Invalid email address"),
 })
 
 export const passwordResetSchema = z.object({
-  token: z.string().min(1, "Reset token is required"),
+  token: z.string().min(1, "Reset token is required").max(512),
   password: z.string()
     .min(8, "Password must be at least 8 characters")
+    .max(1024, "Password is too long")
     .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, "Password must contain at least one uppercase letter, one lowercase letter, and one number"),
 })
 
 export const changePasswordSchema = z.object({
-  currentPassword: z.string().min(1, "Current password is required"),
+  currentPassword: z.string().min(1, "Current password is required").max(1024),
   newPassword: z.string()
     .min(8, "Password must be at least 8 characters")
+    .max(1024, "Password is too long")
     .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, "Password must contain at least one uppercase letter, one lowercase letter, and one number"),
-  confirmPassword: z.string().min(1, "Please confirm your new password"),
+  confirmPassword: z.string().min(1, "Please confirm your new password").max(1024),
 }).refine((data) => data.newPassword === data.confirmPassword, {
   message: "Passwords don't match",
   path: ["confirmPassword"],
@@ -129,7 +132,7 @@ export const imageUploadSchema = z.object({
 
 export const reorderImagesSchema = z.object({
   images: z.array(z.object({
-    id: z.string(),
+    id: z.string().max(200),
     order: z.number().int().min(0)
-  }))
+  })).max(100)
 })

@@ -4,7 +4,7 @@ import { sendVerificationEmail } from '@/lib/email'
 import { z } from 'zod'
 
 const resendSchema = z.object({
-  email: z.string().email(),
+  email: z.string().max(254).email(),
 })
 
 export async function POST(request: NextRequest) {

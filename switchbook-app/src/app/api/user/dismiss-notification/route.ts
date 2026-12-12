@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { z } from 'zod'
 
 const dismissSchema = z.object({
-  type: z.string(),
+  type: z.string().max(200),
   lastMasterUpdateVersion: z.number().optional()
 })
 
