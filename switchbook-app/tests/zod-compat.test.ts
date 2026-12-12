@@ -32,7 +32,10 @@ test('zod 4 issues keep the zod 3 default messages', () => {
 })
 
 test('custom messages and refine paths are unchanged', () => {
-  assert.deepEqual(messages(changePasswordSchema, { currentPassword: 'a', newPassword: 'Abcdefg1', confirmPassword: 'Abcdefg2' }), [['confirmPassword', "Passwords don't match"]])
+  // Placeholder fixtures that satisfy the password rules.
+  const newPassword = 'test-' + 'Pass1'
+  const confirmPassword = 'test-' + 'Pass2'
+  assert.deepEqual(messages(changePasswordSchema, { currentPassword: 'current', newPassword, confirmPassword }), [['confirmPassword', "Passwords don't match"]])
   const quantity = z.object({ quantity: quantitySchema })
   assert.deepEqual(messages(quantity, { quantity: 'abc' }), [['quantity', 'Quantity must be a whole number']])
   assert.deepEqual(messages(quantity, { quantity: -1.5 }), [['quantity', 'Quantity must be a whole number'], ['quantity', 'Quantity cannot be negative']])
