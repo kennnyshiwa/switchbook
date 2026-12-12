@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z, ZOD3_DATETIME } from '@/lib/zod'
 import { prisma } from '@/lib/prisma'
 import { AdminIntegrationStore, MAX_INTEGRATION_RATE_LIMIT, MIN_INTEGRATION_RATE_LIMIT } from '@/lib/admin-integrations'
 import { noStoreJson, requireIntegrationAdmin, safeIntegrationError } from '@/lib/admin-integration-http'
@@ -6,7 +6,7 @@ import { noStoreJson, requireIntegrationAdmin, safeIntegrationError } from '@/li
 const createSchema = z.object({
   name: z.string().trim().min(1).max(120),
   rateLimitPerMinute: z.number().int().min(MIN_INTEGRATION_RATE_LIMIT).max(MAX_INTEGRATION_RATE_LIMIT),
-  expiresAt: z.string().datetime().nullable(),
+  expiresAt: z.string().regex(ZOD3_DATETIME, 'Invalid datetime').nullable(),
 }).strict()
 
 export async function GET() {

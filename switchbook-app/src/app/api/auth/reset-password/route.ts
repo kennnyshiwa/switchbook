@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { passwordResetSchema } from "@/lib/validation"
 import bcrypt from "bcryptjs"
-import { z } from "zod"
+import { z } from "@/lib/zod"
 
 export async function POST(request: NextRequest) {
   try {
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: "Password has been reset successfully" })
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: "Invalid data", details: error.errors }, { status: 400 })
+      return NextResponse.json({ error: "Invalid data", details: error.issues }, { status: 400 })
     }
     
     console.error("Password reset error:", error)

@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { prisma } from '@/lib/prisma'
 import { auditPartner, requirePartner } from '@/lib/partner-api/auth'
 import { errorResponse, PartnerApiError } from '@/lib/partner-api/errors'
@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   try {
     const principal = await requirePartner(request, ['catalog:read'])
     const parsed = bodySchema.safeParse(await request.json())
-    if (!parsed.success) throw new PartnerApiError(400, 'invalid_request', 'ids must contain 1–100 unique IDs', parsed.error.flatten())
+    if (!parsed.success) throw new PartnerApiError(400, 'invalid_request', 'ids must contain 1–100 unique IDs', z.flattenError(parsed.error))
     const records = await prisma.masterSwitch.findMany({ where: { id: { in: parsed.data.ids } }, include: partnerSwitchInclude })
     const byId = new Map(records.map(record => [record.id, record]))
     const results = await Promise.all(parsed.data.ids.map(async id => {

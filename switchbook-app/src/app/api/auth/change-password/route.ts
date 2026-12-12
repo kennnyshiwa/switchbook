@@ -3,7 +3,7 @@ import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { changePasswordSchema } from "@/lib/validation"
 import bcrypt from "bcryptjs"
-import { z } from "zod"
+import { z } from "@/lib/zod"
 
 export async function POST(request: NextRequest) {
   try {
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: "Password changed successfully" })
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: "Invalid data", details: error.errors }, { status: 400 })
+      return NextResponse.json({ error: "Invalid data", details: error.issues }, { status: 400 })
     }
     
     console.error("Change password error:", error)

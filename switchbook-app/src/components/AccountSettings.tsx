@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { signOut } from 'next-auth/react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { changePasswordSchema } from '@/lib/validation'
 
 type ChangePasswordFormData = z.infer<typeof changePasswordSchema>

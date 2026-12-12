@@ -1,5 +1,5 @@
 import { MasterSwitchStatus, Prisma } from '@prisma/client'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { prisma } from '@/lib/prisma'
 import { auditPartner, requirePartner } from '@/lib/partner-api/auth'
 import { absoluteCatalogUrl } from '@/lib/partner-api/catalog'
@@ -20,7 +20,7 @@ export async function GET(request: Request) {
   try {
     const principal = await requirePartner(request, ['catalog:read'])
     const parsed = querySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams))
-    if (!parsed.success) throw new PartnerApiError(400, 'invalid_request', 'Invalid similarity query', parsed.error.flatten())
+    if (!parsed.success) throw new PartnerApiError(400, 'invalid_request', 'Invalid similarity query', z.flattenError(parsed.error))
     const validated = validateSimilarityQuery(parsed.data.q)
     if (!validated.ok) throw new PartnerApiError(400, 'invalid_request', validated.reason)
     const { manufacturer, type, technology, limit } = parsed.data

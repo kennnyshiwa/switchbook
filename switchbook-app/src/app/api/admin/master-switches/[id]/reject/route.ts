@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { MasterSwitchStatus } from '@prisma/client'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { sendMasterSwitchRejectionEmail } from '@/lib/email'
 import { resolvePartnerSubmission } from '@/lib/partner-api/moderation'
 
@@ -96,7 +96,7 @@ export async function POST(
     
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Invalid request data', details: error.errors },
+        { error: 'Invalid request data', details: error.issues },
         { status: 400 }
       )
     }

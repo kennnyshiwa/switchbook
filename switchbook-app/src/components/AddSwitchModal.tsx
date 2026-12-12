@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { switchSchema } from '@/lib/validation'
 import { Switch } from '@prisma/client'
 import SwitchForm from './SwitchForm'

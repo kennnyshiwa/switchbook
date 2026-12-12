@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { Prisma, SwitchTechnology, SwitchType } from '@prisma/client'
-import { z } from 'zod'
+import { isParsableUrl, z } from '@/lib/zod'
 import { sendAdminNewSubmissionEmail } from '@/lib/email'
 import { rehostRemoteImage } from '@/lib/remote-image'
 
@@ -57,7 +57,7 @@ const submissionSchema = z.object({
   
   // Additional info
   notes: z.string().optional().nullable(),
-  imageUrl: z.union([z.string().url(), z.null()]).optional(),
+  imageUrl: z.union([z.string().refine(isParsableUrl, 'Invalid url'), z.null()]).optional(),
   
   // Submission details
   submissionNotes: z.string().min(10),
@@ -379,7 +379,7 @@ export async function POST(req: NextRequest) {
     
     if (error instanceof z.ZodError) {
       // Create user-friendly error messages for each validation issue
-      const fieldErrors = error.errors.map(err => {
+      const fieldErrors = error.issues.map(err => {
         const field = err.path.join('.')
         let message = ''
         
@@ -413,7 +413,7 @@ export async function POST(req: NextRequest) {
         { 
           error: errorMessage,
           fieldErrors,
-          details: error.errors 
+          details: error.issues 
         },
         { status: 400 }
       )
