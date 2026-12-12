@@ -21,15 +21,7 @@
     "partner:webhooks": "tsx scripts/deliver-partner-webhooks.ts",
     "build:force-curves-sync": "esbuild scripts/sync-force-curves.ts --bundle --platform=node --target=node20 --format=cjs --external:@prisma/client --outfile=dist/sync-force-curves.cjs",
     "force-curves:sync": "node dist/sync-force-curves.cjs",
-    "test": "tsx --test tests/run-tests.ts",
-    "test:collection-browser": "tsx --test tests/collection-refresh.browser.ts",
-    "test:login-browser": "tsx --test tests/login-feedback.browser.ts",
-    "test:admin-mobile-browser": "tsx --test tests/admin-master-switch-mobile.browser.ts",
-    "test:admin-browser": "tsx --test tests/admin-master-switch-cardinality.browser.ts",
-    "test:admin-force-curve-browser": "tsx --test tests/admin-force-curve-performance.browser.ts",
-    "test:admin-integrations-browser": "tsx --test tests/admin-integrations.browser.ts",
-    "test:force-curves-db": "tsx tests/force-curves.db.ts",
-    "e2e": "playwright test",
+    "test": "playwright test",
     "e2e:seed": "tsx e2e/seed.ts"
   },
   "keywords": [],
@@ -79,13 +71,11 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@apidevtools/swagger-parser": "^12.1.0",
     "@playwright/test": "^1.66.0",
     "@types/lodash": "^4.17.17",
     "esbuild": "^0.27.1",
     "eslint": "^9.28.0",
     "eslint-config-next": "^15.5.29",
-    "playwright-core": "^1.51.1",
     "tsx": "^4.20.3"
   }
 }
