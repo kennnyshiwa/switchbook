@@ -8,17 +8,19 @@ on:
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
+  E2E_IMAGE: switchbook:e2e-${{ github.sha }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -27,33 +29,107 @@ jobs:
           cache: npm
           cache-dependency-path: switchbook-app/package-lock.json
 
+      - name: Install dependencies
+        working-directory: switchbook-app
+        run: npm ci
+
       - name: Verify configuration security regressions
         working-directory: switchbook-app
-        run: npm ci && npm test
+        run: npm test
+
+      - name: Generate throwaway E2E secrets
+        run: |
+          for name in E2E_DB_PASSWORD E2E_AUTH_SECRET E2E_USER_PASSWORD E2E_PARTNER_KEY; do
+            value=$(openssl rand -hex 32)
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v2
+        uses: docker/setup-buildx-action@v3
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+
+      - name: Build image (not pushed yet)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./switchbook-app
+          file: ./switchbook-app/Dockerfile
+          load: true
+          push: false
+          tags: ${{ env.E2E_IMAGE }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Start E2E stack
+        working-directory: switchbook-app
+        run: |
+          docker compose -f e2e/docker-compose.e2e.yml up -d
+          code=000
+          for i in $(seq 1 90); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/auth/login || true)
+            [ "$code" = 200 ] && break
+            sleep 2
+          done
+          if [ "$code" != 200 ]; then
+            docker compose -f e2e/docker-compose.e2e.yml logs app
+            exit 1
+          fi
+
+      - name: Seed E2E database
+        working-directory: switchbook-app
+        env:
+          E2E_ALLOW_SEED: '1'
+        run: DATABASE_URL="postgresql://switchbook:${E2E_DB_PASSWORD}@localhost:5432/switchbook_e2e" npm run e2e:seed
+
+      - name: Install Playwright Chromium
+        working-directory: switchbook-app
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E smoke tests
+        working-directory: switchbook-app
+        env:
+          E2E_BASE_URL: http://localhost:3000
+        run: npm run e2e
+
+      - name: Show app logs
+        if: failure()
+        working-directory: switchbook-app
+        run: docker compose -f e2e/docker-compose.e2e.yml logs app
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            switchbook-app/playwright-report
+            switchbook-app/test-results
+          retention-days: 7
+
+      - name: Stop E2E stack
+        if: always()
+        working-directory: switchbook-app
+        run: docker compose -f e2e/docker-compose.e2e.yml down -v
 
       - name: Log in to the Container registry
-        uses: docker/login-action@v2
+        uses: docker/login-action@v3
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract metadata
-        id: meta
-        uses: docker/metadata-action@v4
-        with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v4
-        with:
-          context: ./switchbook-app
-          file: ./switchbook-app/Dockerfile
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+      - name: Push the tested image
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          echo "$TAGS" | while read -r tag; do
+            [ -n "$tag" ] || continue
+            docker tag "$E2E_IMAGE" "$tag"
+            docker push "$tag"
+          done

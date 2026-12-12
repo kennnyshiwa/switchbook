@@ -55,3 +55,7 @@ coverage/
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+
+# Playwright
+playwright-report/
+test-results/

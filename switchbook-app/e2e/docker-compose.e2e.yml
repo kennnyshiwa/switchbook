@@ -1,0 +1,57 @@
+# CI-only stack for the Playwright smoke suite. Every secret here is a
+# throwaway value generated per run by the workflow; nothing is reused in prod.
+name: switchbook-e2e
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: switchbook
+      POSTGRES_PASSWORD: ${E2E_DB_PASSWORD:?E2E_DB_PASSWORD is required}
+      POSTGRES_DB: switchbook_e2e
+    ports:
+      - "127.0.0.1:5432:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U switchbook -d switchbook_e2e"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7.4-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    image: ${E2E_IMAGE:?E2E_IMAGE is required}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://switchbook:${E2E_DB_PASSWORD}@postgres:5432/switchbook_e2e
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: ${E2E_AUTH_SECRET:?E2E_AUTH_SECRET is required}
+      DISCORD_CLIENT_ID: e2e-dummy-client
+      DISCORD_CLIENT_SECRET: e2e-dummy-secret
+      REDIS_URL: redis://redis:6379
+      PARTNER_SECRET_ENCRYPTION_KEY: ${E2E_PARTNER_KEY:?E2E_PARTNER_KEY is required}
+      PARTNER_OIDC_ISSUER: http://localhost:3000
+      PARTNER_OIDC_AUDIENCE: http://localhost:3000/api/v1
+      HYDRA_ADMIN_URL: http://hydra.invalid:4445
+      NODE_ENV: production
+      NEXT_PUBLIC_BASE_URL: http://localhost:3000
+    ports:
+      - "127.0.0.1:3000:3000"
+    # Same startup as production: apply migrations, then serve.
+    command: >
+      sh -c "
+        node node_modules/prisma/build/index.js migrate deploy &&
+        node server.js
+      "
