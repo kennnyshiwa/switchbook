@@ -62,6 +62,22 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Check npm and bundled cross-spawn in the built image
+        run: |
+          docker run --rm --entrypoint sh "$E2E_IMAGE" -c '
+            set -e
+            echo "node $(node --version), npm $(npm --version)"
+            npm run
+            npm run | grep -q "force-curves:sync"
+            found=$(find / -path /proc -prune -o -name package.json -path "*cross-spawn/package.json" -print 2>/dev/null || true)
+            echo "cross-spawn copies: ${found:-none}"
+            for f in $found; do
+              v=$(node -p "require(process.argv[1]).version" "$f")
+              echo "$f $v"
+              case "$v" in 7.0.*|6.*|5.*|4.*|3.*|2.*|1.*|0.*) echo "cross-spawn $v is below 7.1.0"; exit 1;; esac
+            done
+          '
+
       - name: Start E2E stack
         working-directory: switchbook-app
         run: |

@@ -42,7 +42,9 @@ RUN apk add --no-cache libc6-compat
 # The npm shipped with node:20-alpine bundles a vulnerable node-tar
 # (CVE-2026-59873); npm 10.9.11 bundles a fixed one. npm itself is kept because
 # update-switchesdb.sh runs "npm run force-curves:sync" inside this container.
-RUN npm install --global npm@10.9.11 && npm cache clean --force
+# npm 11.21.3 no longer bundles cross-spawn (GHSA-ghv9-86vm-4v8m; npm 10.9.11
+# bundled 7.0.6), still bundles tar 7.5.22, and supports Node 20.
+RUN npm install --global npm@11.21.3 && npm cache clean --force
 
 # Copy built application
 COPY --from=builder /app/public ./public
@@ -59,6 +61,10 @@ COPY --from=builder /app/scripts/repair-kailh-infinite-merge.cjs ./dist/repair-k
 # Create uploads directory and cache directories
 RUN mkdir -p /app/public/uploads /app/.next/cache && \
     chown -R nextjs:nodejs /app/public /app/.next/cache
+
+# Fail the build if any cross-spawn in the image is below 7.1.0, and prove npm
+# still runs scripts (the weekly force-curves sync uses "npm run").
+RUN node -e 'const fs=require("fs"),path=require("path");const found=[];(function walk(d){let es;try{es=fs.readdirSync(d,{withFileTypes:true})}catch{return}for(const e of es){const p=path.join(d,e.name);if(e.isDirectory()){if(p!=="/proc"&&p!=="/sys")walk(p)}else if(e.name==="package.json"&&path.basename(d)==="cross-spawn"){found.push(p)}}})("/");let bad=0;for(const f of found){const v=JSON.parse(fs.readFileSync(f,"utf8")).version;const [a,b]=v.split(".").map(Number);const ok=a>7||(a===7&&b>=1);console.log((ok?"ok  ":"BAD ")+f+" "+v);if(!ok)bad++}console.log("cross-spawn copies found: "+found.length);if(bad)process.exit(1)' &&     npm --version && npm run | grep -q 'force-curves:sync' && echo 'npm run lists force-curves:sync'
 
 # Switch to non-root user
 USER nextjs
