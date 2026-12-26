@@ -33,7 +33,9 @@
     "postcss": "$postcss",
     "effect": "^3.22.1",
     "deepmerge-ts": "^8.0.0",
-    "cross-spawn": "^7.1.2"
+    "cross-spawn": "^7.1.2",
+    "axios": "^1.22.0",
+    "postcss-selector-parser": "^6.1.6"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
