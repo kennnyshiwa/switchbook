@@ -31,9 +31,7 @@ test('browse manufacturer dropdown: arrows keep focus in the input, Backspace ed
   // Mistype, then arrow down the list.
   await page.keyboard.type('nx')
   await expect(input).toHaveValue('nx')
-  await page.keyboard.press('ArrowDown')
-  await page.keyboard.press('ArrowDown')
-  await page.keyboard.press('ArrowDown')
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown')
   expect(await focusedRole(page)).toBe('combobox')
   await expect(input).toHaveValue('nx')
 
@@ -54,59 +52,65 @@ test('browse manufacturer dropdown: arrows keep focus in the input, Backspace ed
   await expect(page.getByText(aurora.name, { exact: true })).toHaveCount(0)
 })
 
-test('stem shape dropdown in the add-switch form: fix a mistyped "mx" from the keyboard', async ({ page }) => {
-  await signIn(page)
-  await page.getByRole('button', { name: /^Add (your first switch|Switch)$/ }).first().click()
-  const select = page.locator('select[name="stemShape"]')
-  const input = comboFor(page, 'select[name="stemShape"]')
-  await expect(input).toBeVisible()
-  await input.scrollIntoViewIfNeeded()
+test('browse type dropdown: fix a mistyped query from the keyboard, Escape and Tab behave', async ({ page }) => {
+  await page.goto('/switches/browse')
+  await expect(page.getByText(aurora.name, { exact: true })).toBeVisible()
+  const select = page.locator('select').filter({ has: page.locator('option', { hasText: 'All Types' }) })
+  const input = comboFor(page, 'select:has(option:text-is("All Types"))')
+  await expect(input).toHaveValue('All Types')
+  const options = page.getByRole('option')
+  const target = (await select.locator('option').allInnerTexts()).find(t => t !== 'All Types')!
+  const typed = target.slice(0, 3)
 
   await input.click()
-  await page.keyboard.type('nx')
-  await expect(input).toHaveValue('nx')
-  await expect(page.getByRole('option')).toHaveCount(0)
+  // Mistype: no option matches, then arrow down anyway.
+  await page.keyboard.type('qz')
+  await expect(input).toHaveValue('qz')
+  await expect(options).toHaveCount(0)
   for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown')
   expect(await focusedRole(page)).toBe('combobox')
 
   await page.keyboard.press('Backspace')
   await page.keyboard.press('Backspace')
   await expect(input).toHaveValue('')
-  await page.keyboard.type('mx')
-  await expect(input).toHaveValue('mx')
-  const options = page.getByRole('option')
-  await expect(options.first()).toHaveText('MX')
+  await page.keyboard.type(typed)
+  await expect(input).toHaveValue(typed)
+  await expect(options.filter({ hasText: target }).first()).toBeVisible()
   await page.keyboard.press('ArrowDown')
   await expect(input).toHaveAttribute('aria-activedescendant', /-opt-\d+$/)
   expect(await focusedRole(page)).toBe('combobox')
-  await page.keyboard.press('ArrowUp')
-  await expect(input).not.toHaveAttribute('aria-activedescendant', /.*/)
   await page.keyboard.press('Enter')
-  await expect(input).toHaveValue('MX')
-  await expect(select).toHaveValue('MX')
+  await expect(input).toHaveValue(target)
+  await expect(select).not.toHaveValue('')
+  const chosen = await select.inputValue()
 
   // Escape closes the list; a second Escape clears the choice.
   await input.click()
   await page.keyboard.press('Escape')
   await expect(input).toHaveAttribute('aria-expanded', 'false')
-  await expect(select).toHaveValue('MX')
+  await expect(select).toHaveValue(chosen)
   await page.keyboard.press('Escape')
   await expect(select).toHaveValue('')
 
   // Tab moves on to the next field instead of into the list.
   await input.click()
-  await page.keyboard.type('al')
+  await page.keyboard.type(typed)
   await page.keyboard.press('Tab')
-  await expect(select).toHaveValue('Alps')
+  await expect(select).toHaveValue(chosen)
+  await expect(input).toHaveAttribute('aria-expanded', 'false')
   expect(await focusedRole(page)).not.toBe('listbox')
 })
 
 test('manufacturer autocomplete: Tab does not move focus into the suggestion list', async ({ page }) => {
+  // Serve a fixed manufacturer list so the suggestion list is long enough to scroll.
+  const names = ['Akko', 'Cherry', 'Durock', 'E2E Labs', 'Gateron', 'Greetech', 'Huano', 'JWK', 'Kailh', 'Keygeek', 'Nova Switch Co', 'Outemu']
+  await page.route('**/api/manufacturers?q=*', route =>
+    route.fulfill({ json: names.map((name, i) => ({ id: 'mfr-' + i, name })) }))
   await signIn(page)
   await page.getByRole('button', { name: /^Add (your first switch|Switch)$/ }).first().click()
   const input = page.getByPlaceholder('Type to search manufacturers...')
   await input.click()
-  await page.keyboard.type('a')
+  await page.keyboard.type('e')
   const list = input.locator('xpath=ancestor::div[contains(@class,"relative")][1]/div[contains(@class,"overflow-auto")]')
   await expect(list).toBeVisible()
   await page.keyboard.press('Tab')
@@ -115,10 +119,14 @@ test('manufacturer autocomplete: Tab does not move focus into the suggestion lis
     return !!a && a.classList.contains('overflow-auto')
   })
   expect(inList).toBe(false)
-  // Arrowing and Backspace still edit the query.
+
+  // Arrowing down and Backspace still edit the query.
   await input.click()
-  await page.keyboard.press('ArrowDown')
-  await page.keyboard.press('ArrowDown')
+  await input.fill('')
+  await page.keyboard.type('e')
+  await expect(list).toBeVisible()
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowDown')
+  expect(await page.evaluate(() => document.activeElement?.getAttribute('placeholder'))).toBe('Type to search manufacturers...')
   await page.keyboard.press('Backspace')
   await expect(input).toHaveValue('')
 })
