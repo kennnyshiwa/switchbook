@@ -104,6 +104,11 @@ test('browse type dropdown: fix a mistyped query from the keyboard, Escape and T
 test('manufacturer autocomplete: Tab does not move focus into the suggestion list', async ({ page }) => {
   // Serve a fixed manufacturer list so the suggestion list is long enough to scroll.
   const names = ['Akko', 'Cherry', 'Durock', 'E2E Labs', 'Gateron', 'Greetech', 'Huano', 'JWK', 'Kailh', 'Keygeek', 'Nova Switch Co', 'Outemu']
+  // The add-switch form waits for materials and stem shapes, which CI doesn't seed.
+  await page.route('**/api/materials', route =>
+    route.fulfill({ json: [{ id: 'mat-1', name: 'Nylon' }, { id: 'mat-2', name: 'POM' }] }))
+  await page.route('**/api/stem-shapes', route =>
+    route.fulfill({ json: [{ id: 'stem-1', name: 'MX' }, { id: 'stem-2', name: 'Box' }] }))
   await page.route('**/api/manufacturers?q=*', route =>
     route.fulfill({ json: names.map((name, i) => ({ id: 'mfr-' + i, name })) }))
   await signIn(page)
