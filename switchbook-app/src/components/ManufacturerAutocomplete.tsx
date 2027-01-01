@@ -34,6 +34,14 @@ export default function ManufacturerAutocomplete({
   const [loading, setLoading] = useState(false)
   const [showNewManufacturer, setShowNewManufacturer] = useState(false)
   const wrapperRef = useRef<HTMLDivElement>(null)
+
+  // Keep the keyboard-highlighted option visible inside the scrollable list.
+  useEffect(() => {
+    if (selectedIndex < 0) return
+    wrapperRef.current
+      ?.querySelector<HTMLElement>(`[data-option-index="${selectedIndex}"]`)
+      ?.scrollIntoView({ block: 'nearest' })
+  }, [selectedIndex])
   const inputRef = useRef<HTMLInputElement>(null)
 
   // Close dropdown when clicking outside
@@ -135,11 +143,12 @@ export default function ManufacturerAutocomplete({
     switch (e.key) {
       case 'ArrowDown':
         e.preventDefault()
-        setSelectedIndex(prev => (prev + 1) % totalOptions)
+        setSelectedIndex(prev => (prev + 1 < totalOptions ? prev + 1 : prev))
         break
       case 'ArrowUp':
         e.preventDefault()
-        setSelectedIndex(prev => (prev - 1 + totalOptions) % totalOptions)
+        // From the first item, go back to the text with nothing highlighted.
+        setSelectedIndex(prev => (prev > 0 ? prev - 1 : -1))
         break
       case 'Enter':
         e.preventDefault()
@@ -174,7 +183,7 @@ export default function ManufacturerAutocomplete({
       )}
 
       {showSuggestions && (suggestions.length > 0 || showNewManufacturer) && (
-        <div className="absolute z-10 mt-1 w-full bg-white dark:bg-gray-800 shadow-lg max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm">
+        <div className="absolute z-10 mt-1 w-full bg-white dark:bg-gray-800 shadow-lg max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm" tabIndex={-1}>
           {loading && (
             <div className="px-4 py-2 text-gray-500 dark:text-gray-400">
               Searching...
@@ -184,6 +193,7 @@ export default function ManufacturerAutocomplete({
           {!loading && suggestions.map((manufacturer, index) => (
             <div
               key={manufacturer.id}
+              data-option-index={index}
               onClick={() => handleSuggestionClick(manufacturer)}
               className={`cursor-pointer select-none relative py-2 pl-3 pr-9 ${
                 index === selectedIndex
@@ -197,6 +207,7 @@ export default function ManufacturerAutocomplete({
           
           {!loading && showNewManufacturer && (
             <div
+              data-option-index={suggestions.length}
               onClick={handleAddNew}
               className={`cursor-pointer select-none relative py-2 pl-3 pr-9 border-t border-gray-200 dark:border-gray-700 ${
                 selectedIndex === suggestions.length

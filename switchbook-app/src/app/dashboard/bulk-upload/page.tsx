@@ -20,6 +20,7 @@ import {
   switchesToCsv,
 } from '@/lib/switchCsv'
 import { parseQuantityInput } from '@/lib/validation'
+import SearchableSelect from '@/components/SearchableSelect'
 
 // Field set and value encoding are shared with the CSV export
 // (src/lib/switchCsv.ts) so exported collections re-import losslessly.
@@ -265,7 +266,7 @@ const SwitchTableRow = memo(({
         />
       </td>
       <td className="px-3 py-4 whitespace-nowrap">
-        <select
+        <SearchableSelect
           value={localValues.type || ''}
           onChange={(e) => handleChange('type', e.target.value)}
           className="block w-full min-w-[120px] text-sm border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white px-3 py-2"
@@ -278,10 +279,10 @@ const SwitchTableRow = memo(({
           <option value="SILENT_LINEAR">SILENT_LINEAR</option>
           <option value="SILENT_TACTILE">SILENT_TACTILE</option>
           <option value="MOUSE">MOUSE</option>
-        </select>
+        </SearchableSelect>
       </td>
       <td className="px-3 py-4 whitespace-nowrap">
-        <select
+        <SearchableSelect
           value={localValues.technology || ''}
           onChange={(e) => handleChange('technology', e.target.value)}
           className="block w-full min-w-[180px] text-sm border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white px-3 py-2"
@@ -293,10 +294,10 @@ const SwitchTableRow = memo(({
           <option value="MAGNETIC">MAGNETIC</option>
           <option value="INDUCTIVE">INDUCTIVE</option>
           <option value="ELECTRO_CAPACITIVE">ELECTRO_CAPACITIVE</option>
-        </select>
+        </SearchableSelect>
       </td>
       <td className="px-3 py-4 whitespace-nowrap">
-        <select
+        <SearchableSelect
           value={localValues.magnetOrientation || ''}
           onChange={(e) => handleChange('magnetOrientation', e.target.value)}
           className="block w-full min-w-[140px] text-sm border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white px-3 py-2"
@@ -305,10 +306,10 @@ const SwitchTableRow = memo(({
           <option value="">No orientation</option>
           <option value="Horizontal">Horizontal</option>
           <option value="Vertical">Vertical</option>
-        </select>
+        </SearchableSelect>
       </td>
       <td className="px-3 py-4 whitespace-nowrap">
-        <select
+        <SearchableSelect
           value={localValues.magnetPosition || ''}
           onChange={(e) => handleChange('magnetPosition', e.target.value)}
           className="block w-full min-w-[120px] text-sm border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white px-3 py-2"
@@ -317,7 +318,7 @@ const SwitchTableRow = memo(({
           <option value="">No position</option>
           <option value="Center">Center</option>
           <option value="Off-Center">Off-Center</option>
-        </select>
+        </SearchableSelect>
       </td>
       <td className="px-3 py-4 whitespace-nowrap">
         <input
@@ -350,7 +351,7 @@ const SwitchTableRow = memo(({
         />
       </td>
       <td className="px-3 py-4 whitespace-nowrap">
-        <select
+        <SearchableSelect
           value={localValues.pcbThickness || ''}
           onChange={(e) => handleChange('pcbThickness', e.target.value)}
           className="block w-full min-w-[100px] text-sm border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white px-3 py-2"
@@ -359,10 +360,10 @@ const SwitchTableRow = memo(({
           <option value="">No thickness</option>
           <option value="1.2mm">1.2mm</option>
           <option value="1.6mm">1.6mm</option>
-        </select>
+        </SearchableSelect>
       </td>
       <td className="px-3 py-4 whitespace-nowrap">
-        <select
+        <SearchableSelect
           value={localValues.magnetPolarity || ''}
           onChange={(e) => handleChange('magnetPolarity', e.target.value)}
           className="block w-full min-w-[100px] text-sm border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white px-3 py-2"
@@ -371,7 +372,7 @@ const SwitchTableRow = memo(({
           <option value="">No polarity</option>
           <option value="North">North</option>
           <option value="South">South</option>
-        </select>
+        </SearchableSelect>
       </td>
       <td className="px-3 py-4 whitespace-nowrap">
         <input
@@ -400,7 +401,7 @@ const SwitchTableRow = memo(({
           {showSuggestions && manufacturerSuggestions.length > 0 && (
             <div 
               ref={suggestionsRef}
-              className="absolute z-50 mt-1 w-full bg-white dark:bg-gray-800 shadow-lg max-h-40 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm"
+              className="absolute z-50 mt-1 w-full bg-white dark:bg-gray-800 shadow-lg max-h-40 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm" tabIndex={-1}
             >
               {manufacturerSuggestions.map((manufacturer, suggestionIndex) => (
                 <div
@@ -510,7 +511,7 @@ const SwitchTableRow = memo(({
         />
       </td>
       <td className="px-3 py-4 whitespace-nowrap">
-        <select
+        <SearchableSelect
           value={localValues.clickType || ''}
           onChange={(e) => handleChange('clickType', e.target.value)}
           className="block w-full min-w-[120px] text-sm border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white px-3 py-2"
@@ -520,7 +521,7 @@ const SwitchTableRow = memo(({
           <option value="CLICK_LEAF">Click Leaf</option>
           <option value="CLICK_BAR">Click Bar</option>
           <option value="CLICK_JACKET">Click Jacket</option>
-        </select>
+        </SearchableSelect>
       </td>
       <td className="px-3 py-4 whitespace-nowrap">
         <input
@@ -543,7 +544,7 @@ const SwitchTableRow = memo(({
         />
       </td>
       <td className="px-3 py-4 whitespace-nowrap">
-        <select
+        <SearchableSelect
           value={localValues.topHousing || ''}
           onChange={(e) => handleChange('topHousing', e.target.value)}
           className="block w-full min-w-[80px] text-sm border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white px-3 py-2"
@@ -555,10 +556,10 @@ const SwitchTableRow = memo(({
               {material.name}
             </option>
           ))}
-        </select>
+        </SearchableSelect>
       </td>
       <td className="px-3 py-4 whitespace-nowrap">
-        <select
+        <SearchableSelect
           value={localValues.bottomHousing || ''}
           onChange={(e) => handleChange('bottomHousing', e.target.value)}
           className="block w-full min-w-[80px] text-sm border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white px-3 py-2"
@@ -570,10 +571,10 @@ const SwitchTableRow = memo(({
               {material.name}
             </option>
           ))}
-        </select>
+        </SearchableSelect>
       </td>
       <td className="px-3 py-4 whitespace-nowrap">
-        <select
+        <SearchableSelect
           value={localValues.stem || ''}
           onChange={(e) => handleChange('stem', e.target.value)}
           className="block w-full min-w-[80px] text-sm border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white px-3 py-2"
@@ -585,7 +586,7 @@ const SwitchTableRow = memo(({
               {material.name}
             </option>
           ))}
-        </select>
+        </SearchableSelect>
       </td>
       <td className="px-3 py-4 whitespace-nowrap">
         <input
@@ -618,7 +619,7 @@ const SwitchTableRow = memo(({
         />
       </td>
       <td className="px-3 py-4 whitespace-nowrap">
-        <select
+        <SearchableSelect
           value={localValues.stemShape || ''}
           onChange={(e) => handleChange('stemShape', e.target.value)}
           className="block w-full min-w-[100px] text-sm border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white px-3 py-2"
@@ -630,7 +631,7 @@ const SwitchTableRow = memo(({
               {shape.name}
             </option>
           ))}
-        </select>
+        </SearchableSelect>
       </td>
       <td className="px-3 py-4 whitespace-nowrap">
         <input
@@ -1183,7 +1184,7 @@ export default function BulkUploadPage() {
                     </label>
                   </div>
                   <div className="flex-1">
-                    <select
+                    <SearchableSelect
                       value={columnMapping[index.toString()] || ''}
                       onChange={(e) => updateColumnMapping(index.toString(), e.target.value as keyof ParsedSwitch || null)}
                       className="block w-full rounded-md border-gray-300 dark:border-gray-600 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
@@ -1194,7 +1195,7 @@ export default function BulkUploadPage() {
                           {field.label} {field.required ? '(Required)' : ''}
                         </option>
                       ))}
-                    </select>
+                    </SearchableSelect>
                   </div>
                 </div>
               ))}

@@ -8,6 +8,7 @@ import TagsInputWithAutocomplete from './TagsInputWithAutocomplete'
 import { useState, useEffect } from 'react'
 import { getMaterials } from '@/utils/materials'
 import { getStemShapes } from '@/utils/stemShapes'
+import SearchableSelect from './SearchableSelect'
 
 type SwitchFormData = z.infer<typeof switchSchema>
 
@@ -94,7 +95,7 @@ export default function SwitchForm({ register, errors, setValue, watch, showFran
 
       <div>
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Switch Type (Optional)</label>
-        <select
+        <SearchableSelect
           {...register('type')}
           className="mt-1 block w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 sm:text-sm px-3 py-2"
         >
@@ -105,7 +106,7 @@ export default function SwitchForm({ register, errors, setValue, watch, showFran
           <option value="SILENT_LINEAR">Silent Linear</option>
           <option value="SILENT_TACTILE">Silent Tactile</option>
           <option value="MOUSE">Mouse</option>
-        </select>
+        </SearchableSelect>
         {errors.type && (
           <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.type.message}</p>
         )}
@@ -146,7 +147,7 @@ export default function SwitchForm({ register, errors, setValue, watch, showFran
 
       <div>
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Switch Technology</label>
-        <select
+        <SearchableSelect
           {...register('technology')}
           className="mt-1 block w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 sm:text-sm px-3 py-2"
         >
@@ -156,7 +157,7 @@ export default function SwitchForm({ register, errors, setValue, watch, showFran
           <option value="MAGNETIC">Magnetic</option>
           <option value="INDUCTIVE">Inductive</option>
           <option value="ELECTRO_CAPACITIVE">Electro Capacitive</option>
-        </select>
+        </SearchableSelect>
         {errors.technology && (
           <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.technology.message}</p>
         )}
@@ -243,7 +244,7 @@ export default function SwitchForm({ register, errors, setValue, watch, showFran
           {showClickType && (
             <div>
               <label className="block text-sm font-medium text-gray-600 dark:text-gray-400">Click Type</label>
-              <select
+              <SearchableSelect
                 {...register('clickType')}
                 className="mt-1 block w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 sm:text-sm px-3 py-2"
               >
@@ -251,7 +252,7 @@ export default function SwitchForm({ register, errors, setValue, watch, showFran
                 <option value="CLICK_LEAF">Click Leaf</option>
                 <option value="CLICK_BAR">Click Bar</option>
                 <option value="CLICK_JACKET">Click Jacket</option>
-              </select>
+              </SearchableSelect>
               {errors.clickType && (
                 <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.clickType.message}</p>
               )}
@@ -387,14 +388,14 @@ export default function SwitchForm({ register, errors, setValue, watch, showFran
 
             <div>
               <label className="block text-sm font-medium text-gray-600 dark:text-gray-400">Magnetic Pole Orientation</label>
-              <select
+              <SearchableSelect
                 {...register('magnetOrientation')}
                 className="mt-1 block w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 sm:text-sm px-3 py-2"
               >
                 <option value="">Select orientation (optional)</option>
                 <option value="Horizontal">Horizontal</option>
                 <option value="Vertical">Vertical</option>
-              </select>
+              </SearchableSelect>
               {errors.magnetOrientation && (
                 <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.magnetOrientation.message}</p>
               )}
@@ -402,14 +403,14 @@ export default function SwitchForm({ register, errors, setValue, watch, showFran
 
             <div>
               <label className="block text-sm font-medium text-gray-600 dark:text-gray-400">Magnet Position</label>
-              <select
+              <SearchableSelect
                 {...register('magnetPosition')}
                 className="mt-1 block w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 sm:text-sm px-3 py-2"
               >
                 <option value="">Select position (optional)</option>
                 <option value="Center">Center</option>
                 <option value="Off-Center">Off-Center</option>
-              </select>
+              </SearchableSelect>
               {errors.magnetPosition && (
                 <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.magnetPosition.message}</p>
               )}
@@ -417,14 +418,14 @@ export default function SwitchForm({ register, errors, setValue, watch, showFran
 
             <div>
               <label className="block text-sm font-medium text-gray-600 dark:text-gray-400">PCB Thickness</label>
-              <select
+              <SearchableSelect
                 {...register('pcbThickness')}
                 className="mt-1 block w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 sm:text-sm px-3 py-2"
               >
                 <option value="">Select thickness (optional)</option>
                 <option value="1.2mm">1.2mm</option>
                 <option value="1.6mm">1.6mm</option>
-              </select>
+              </SearchableSelect>
               {errors.pcbThickness && (
                 <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.pcbThickness.message}</p>
               )}
@@ -432,14 +433,14 @@ export default function SwitchForm({ register, errors, setValue, watch, showFran
 
             <div>
               <label className="block text-sm font-medium text-gray-600 dark:text-gray-400">Magnet Polarity</label>
-              <select
+              <SearchableSelect
                 {...register('magnetPolarity')}
                 className="mt-1 block w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 sm:text-sm px-3 py-2"
               >
                 <option value="">Select polarity (optional)</option>
                 <option value="North">North</option>
                 <option value="South">South</option>
-              </select>
+              </SearchableSelect>
               {errors.magnetPolarity && (
                 <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.magnetPolarity.message}</p>
               )}
@@ -455,7 +456,7 @@ export default function SwitchForm({ register, errors, setValue, watch, showFran
         
         <div>
           <label className="block text-sm font-medium text-gray-600 dark:text-gray-400">Top Housing</label>
-          <select
+          <SearchableSelect
             {...register('topHousing')}
             className="mt-1 block w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 sm:text-sm px-3 py-2"
           >
@@ -465,7 +466,7 @@ export default function SwitchForm({ register, errors, setValue, watch, showFran
                 {material.name}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
           {errors.topHousing && (
             <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.topHousing.message}</p>
           )}
@@ -473,7 +474,7 @@ export default function SwitchForm({ register, errors, setValue, watch, showFran
 
         <div>
           <label className="block text-sm font-medium text-gray-600 dark:text-gray-400">Bottom Housing</label>
-          <select
+          <SearchableSelect
             {...register('bottomHousing')}
             className="mt-1 block w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 sm:text-sm px-3 py-2"
           >
@@ -483,7 +484,7 @@ export default function SwitchForm({ register, errors, setValue, watch, showFran
                 {material.name}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
           {errors.bottomHousing && (
             <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.bottomHousing.message}</p>
           )}
@@ -491,7 +492,7 @@ export default function SwitchForm({ register, errors, setValue, watch, showFran
 
         <div>
           <label className="block text-sm font-medium text-gray-600 dark:text-gray-400">Stem</label>
-          <select
+          <SearchableSelect
             {...register('stem')}
             className="mt-1 block w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 sm:text-sm px-3 py-2"
           >
@@ -501,7 +502,7 @@ export default function SwitchForm({ register, errors, setValue, watch, showFran
                 {material.name}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
           {errors.stem && (
             <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.stem.message}</p>
           )}
@@ -551,7 +552,7 @@ export default function SwitchForm({ register, errors, setValue, watch, showFran
 
           <div>
             <label className="block text-sm font-medium text-gray-600 dark:text-gray-400">Stem Shape</label>
-            <select
+            <SearchableSelect
               {...register('stemShape')}
               className="mt-1 block w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 sm:text-sm px-3 py-2"
             >
@@ -561,7 +562,7 @@ export default function SwitchForm({ register, errors, setValue, watch, showFran
                   {shape.name}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
             {errors.stemShape && (
               <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.stemShape.message}</p>
             )}

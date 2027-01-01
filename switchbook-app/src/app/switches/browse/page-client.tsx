@@ -15,6 +15,7 @@ import SwitchesDBComparison from '@/components/SwitchesDBComparison'
 import VirtualSwitchList from '@/components/VirtualSwitchList'
 import type { ActiveFilters } from '@/components/CollectionControls'
 import { applySwitchFilters, deriveSwitchFilterOptions } from '@/lib/switch-filters'
+import SearchableSelect from '@/components/SearchableSelect'
 
 interface SwitchImage {
   id: string
@@ -690,42 +691,42 @@ export default function BrowseMasterSwitchesPage() {
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Manufacturer
               </label>
-              <select
+              <SearchableSelect
                 value={manufacturer}
                 onChange={(e) => setManufacturer(e.target.value)}
                 className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
               >
                 <option value="">All Manufacturers</option>
                 {filterOptions.manufacturers.map(value => <option key={value} value={value}>{value}</option>)}
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Type
               </label>
-              <select
+              <SearchableSelect
                 value={type}
                 onChange={(e) => setType(e.target.value)}
                 className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
               >
                 <option value="">All Types</option>
                 {filterOptions.types.map(value => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Technology
               </label>
-              <select
+              <SearchableSelect
                 value={technology}
                 onChange={(e) => setTechnology(e.target.value)}
                 className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
               >
                 <option value="">All Technologies</option>
                 {filterOptions.technologies.map(value => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}
-              </select>
+              </SearchableSelect>
             </div>
           </div>
 
@@ -762,7 +763,7 @@ export default function BrowseMasterSwitchesPage() {
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 Sort by:
               </label>
-              <select
+              <SearchableSelect
                 value={sort}
                 onChange={(e) => {
                   const newSort = e.target.value as 'name' | 'viewCount' | 'createdAt'
@@ -774,7 +775,7 @@ export default function BrowseMasterSwitchesPage() {
                 <option value="name">Alphabetical</option>
                 <option value="viewCount">Most Popular</option>
                 <option value="createdAt">Recently Added</option>
-              </select>
+              </SearchableSelect>
               <button
                 onClick={() => {
                   const newOrder = order === 'asc' ? 'desc' : 'asc'
@@ -800,31 +801,31 @@ export default function BrowseMasterSwitchesPage() {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Top Housing
                     </label>
-                    <select
+                    <SearchableSelect
                       value={topHousing}
                       onChange={(e) => setTopHousing(e.target.value)}
                       className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
-                    ><option value="">Any</option>{filterOptions.topHousings.map(value => <option key={value}>{value}</option>)}</select>
+                    ><option value="">Any</option>{filterOptions.topHousings.map(value => <option key={value}>{value}</option>)}</SearchableSelect>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Bottom Housing
                     </label>
-                    <select
+                    <SearchableSelect
                       value={bottomHousing}
                       onChange={(e) => setBottomHousing(e.target.value)}
                       className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
-                    ><option value="">Any</option>{filterOptions.bottomHousings.map(value => <option key={value}>{value}</option>)}</select>
+                    ><option value="">Any</option>{filterOptions.bottomHousings.map(value => <option key={value}>{value}</option>)}</SearchableSelect>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Stem
                     </label>
-                    <select
+                    <SearchableSelect
                       value={stem}
                       onChange={(e) => setStem(e.target.value)}
                       className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
-                    ><option value="">Any</option>{filterOptions.stems.map(value => <option key={value}>{value}</option>)}</select>
+                    ><option value="">Any</option>{filterOptions.stems.map(value => <option key={value}>{value}</option>)}</SearchableSelect>
                   </div>
                 </div>
               </div>
@@ -837,31 +838,31 @@ export default function BrowseMasterSwitchesPage() {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Top Housing Color
                     </label>
-                    <select
+                    <SearchableSelect
                       value={topHousingColor}
                       onChange={(e) => setTopHousingColor(e.target.value)}
                       className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
-                    ><option value="">Any</option>{filterOptions.topHousingColors.map(value => <option key={value}>{value}</option>)}</select>
+                    ><option value="">Any</option>{filterOptions.topHousingColors.map(value => <option key={value}>{value}</option>)}</SearchableSelect>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Bottom Housing Color
                     </label>
-                    <select
+                    <SearchableSelect
                       value={bottomHousingColor}
                       onChange={(e) => setBottomHousingColor(e.target.value)}
                       className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
-                    ><option value="">Any</option>{filterOptions.bottomHousingColors.map(value => <option key={value}>{value}</option>)}</select>
+                    ><option value="">Any</option>{filterOptions.bottomHousingColors.map(value => <option key={value}>{value}</option>)}</SearchableSelect>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Stem Color
                     </label>
-                    <select
+                    <SearchableSelect
                       value={stemColor}
                       onChange={(e) => setStemColor(e.target.value)}
                       className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
-                    ><option value="">Any</option>{filterOptions.stemColors.map(value => <option key={value}>{value}</option>)}</select>
+                    ><option value="">Any</option>{filterOptions.stemColors.map(value => <option key={value}>{value}</option>)}</SearchableSelect>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
@@ -869,11 +870,11 @@ export default function BrowseMasterSwitchesPage() {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Marking
                     </label>
-                    <select
+                    <SearchableSelect
                       value={markings}
                       onChange={(e) => setMarkings(e.target.value)}
                       className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
-                    ><option value="">Any</option>{filterOptions.markingsList.map(value => <option key={value}>{value}</option>)}</select>
+                    ><option value="">Any</option>{filterOptions.markingsList.map(value => <option key={value}>{value}</option>)}</SearchableSelect>
                   </div>
                 </div>
               </div>
@@ -886,31 +887,31 @@ export default function BrowseMasterSwitchesPage() {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Spring Weight
                     </label>
-                    <select
+                    <SearchableSelect
                       value={springWeight}
                       onChange={(e) => setSpringWeight(e.target.value)}
                       className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
-                    ><option value="">Any</option>{filterOptions.springWeights.map(value => <option key={value}>{value}</option>)}</select>
+                    ><option value="">Any</option>{filterOptions.springWeights.map(value => <option key={value}>{value}</option>)}</SearchableSelect>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Spring Length
                     </label>
-                    <select
+                    <SearchableSelect
                       value={springLength}
                       onChange={(e) => setSpringLength(e.target.value)}
                       className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
-                    ><option value="">Any</option>{filterOptions.springLengths.map(value => <option key={value}>{value}</option>)}</select>
+                    ><option value="">Any</option>{filterOptions.springLengths.map(value => <option key={value}>{value}</option>)}</SearchableSelect>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Compatibility
                     </label>
-                    <select
+                    <SearchableSelect
                       value={compatibility}
                       onChange={(e) => setCompatibility(e.target.value)}
                       className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
-                    ><option value="">Any</option>{filterOptions.compatibilities.map(value => <option key={value}>{value}</option>)}</select>
+                    ><option value="">Any</option>{filterOptions.compatibilities.map(value => <option key={value}>{value}</option>)}</SearchableSelect>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
@@ -918,7 +919,7 @@ export default function BrowseMasterSwitchesPage() {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Progressive Spring
                     </label>
-                    <select
+                    <SearchableSelect
                       value={progressiveSpring}
                       onChange={(e) => setProgressiveSpring(e.target.value)}
                       className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
@@ -926,13 +927,13 @@ export default function BrowseMasterSwitchesPage() {
                       <option value="">Any</option>
                       <option value="true">Yes</option>
                       <option value="false">No</option>
-                    </select>
+                    </SearchableSelect>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Double Stage
                     </label>
-                    <select
+                    <SearchableSelect
                       value={doubleStage}
                       onChange={(e) => setDoubleStage(e.target.value)}
                       className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
@@ -940,7 +941,7 @@ export default function BrowseMasterSwitchesPage() {
                       <option value="">Any</option>
                       <option value="true">Yes</option>
                       <option value="false">No</option>
-                    </select>
+                    </SearchableSelect>
                   </div>
                 </div>
               </div>
@@ -1105,53 +1106,53 @@ export default function BrowseMasterSwitchesPage() {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Orientation
                     </label>
-                    <select
+                    <SearchableSelect
                       value={magnetOrientation}
                       onChange={(e) => setMagnetOrientation(e.target.value)}
                       className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
                     >
                       <option value="">All Orientations</option>
                       {filterOptions.magnetOrientations.map(value => <option key={value}>{value}</option>)}
-                    </select>
+                    </SearchableSelect>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Position
                     </label>
-                    <select
+                    <SearchableSelect
                       value={magnetPosition}
                       onChange={(e) => setMagnetPosition(e.target.value)}
                       className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
                     >
                       <option value="">All Positions</option>
                       {filterOptions.magnetPositions.map(value => <option key={value}>{value}</option>)}
-                    </select>
+                    </SearchableSelect>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Polarity
                     </label>
-                    <select
+                    <SearchableSelect
                       value={magnetPolarity}
                       onChange={(e) => setMagnetPolarity(e.target.value)}
                       className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
                     >
                       <option value="">All Polarities</option>
                       {filterOptions.magnetPolarities.map(value => <option key={value}>{value}</option>)}
-                    </select>
+                    </SearchableSelect>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       PCB Thickness
                     </label>
-                    <select
+                    <SearchableSelect
                       value={pcbThickness}
                       onChange={(e) => setPcbThickness(e.target.value)}
                       className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
                     >
                       <option value="">All Thicknesses</option>
                       {filterOptions.pcbThicknesses.map(value => <option key={value}>{value}</option>)}
-                    </select>
+                    </SearchableSelect>
                   </div>
                 </div>
                 

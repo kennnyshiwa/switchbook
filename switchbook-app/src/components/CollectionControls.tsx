@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import SearchableSelect from './SearchableSelect'
 
 export type SortOption = 
   | 'quantity-asc'
@@ -262,7 +263,7 @@ export default function CollectionControls({
           
           <div>
             <label htmlFor="sort" className="sr-only">Sort by</label>
-            <select
+            <SearchableSelect
               id="sort"
               value={sortOption}
               onChange={handleSortChange}
@@ -279,7 +280,7 @@ export default function CollectionControls({
               <option value="quantity-desc">Quantity (High to Low; unknown last)</option>
               <option value="spring-asc">Spring Weight (Low to High)</option>
               <option value="spring-desc">Spring Weight (High to Low)</option>
-            </select>
+            </SearchableSelect>
           </div>
         </div>
       </div>
@@ -291,7 +292,7 @@ export default function CollectionControls({
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Manufacturer
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.manufacturer || ''}
                 onChange={(e) => handleFilterChange('manufacturer', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -302,14 +303,14 @@ export default function CollectionControls({
                     {manufacturer}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Type
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.type || ''}
                 onChange={(e) => handleFilterChange('type', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -320,14 +321,14 @@ export default function CollectionControls({
                     {type}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Technology
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.technology || ''}
                 onChange={(e) => handleFilterChange('technology', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -338,14 +339,14 @@ export default function CollectionControls({
                     {technology}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Spring Weight
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.springWeight || ''}
                 onChange={(e) => handleFilterChange('springWeight', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -356,14 +357,14 @@ export default function CollectionControls({
                     {weight}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Top Housing
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.topHousing || ''}
                 onChange={(e) => handleFilterChange('topHousing', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -374,14 +375,14 @@ export default function CollectionControls({
                     {housing}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Bottom Housing
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.bottomHousing || ''}
                 onChange={(e) => handleFilterChange('bottomHousing', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -392,14 +393,14 @@ export default function CollectionControls({
                     {housing}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Stem
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.stem || ''}
                 onChange={(e) => handleFilterChange('stem', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -410,14 +411,14 @@ export default function CollectionControls({
                     {stem}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Stem Shape
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.stemShape || ''}
                 onChange={(e) => handleFilterChange('stemShape', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -428,14 +429,14 @@ export default function CollectionControls({
                     {stemShape}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Top Housing Color
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.topHousingColor || ''}
                 onChange={(e) => handleFilterChange('topHousingColor', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -446,14 +447,14 @@ export default function CollectionControls({
                     {color}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Bottom Housing Color
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.bottomHousingColor || ''}
                 onChange={(e) => handleFilterChange('bottomHousingColor', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -464,14 +465,14 @@ export default function CollectionControls({
                     {color}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Stem Color
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.stemColor || ''}
                 onChange={(e) => handleFilterChange('stemColor', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -482,14 +483,14 @@ export default function CollectionControls({
                     {color}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Marking
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.markings || ''}
                 onChange={(e) => handleFilterChange('markings', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -500,14 +501,14 @@ export default function CollectionControls({
                     {marking}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Spring Length
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.springLength || ''}
                 onChange={(e) => handleFilterChange('springLength', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -518,14 +519,14 @@ export default function CollectionControls({
                     {length}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Progressive Spring
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.progressiveSpring === undefined ? '' : activeFilters.progressiveSpring ? 'true' : 'false'}
                 onChange={(e) => handleFilterChange('progressiveSpring', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -533,14 +534,14 @@ export default function CollectionControls({
                 <option value="">All</option>
                 <option value="true">Yes</option>
                 <option value="false">No</option>
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Double Stage
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.doubleStage === undefined ? '' : activeFilters.doubleStage ? 'true' : 'false'}
                 onChange={(e) => handleFilterChange('doubleStage', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -548,14 +549,14 @@ export default function CollectionControls({
                 <option value="">All</option>
                 <option value="true">Yes</option>
                 <option value="false">No</option>
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Magnet Orientation
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.magnetOrientation || ''}
                 onChange={(e) => handleFilterChange('magnetOrientation', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -566,14 +567,14 @@ export default function CollectionControls({
                     {orientation}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Magnet Position
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.magnetPosition || ''}
                 onChange={(e) => handleFilterChange('magnetPosition', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -584,14 +585,14 @@ export default function CollectionControls({
                     {position}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Magnet Polarity
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.magnetPolarity || ''}
                 onChange={(e) => handleFilterChange('magnetPolarity', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -602,14 +603,14 @@ export default function CollectionControls({
                     {polarity}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 PCB Thickness
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.pcbThickness || ''}
                 onChange={(e) => handleFilterChange('pcbThickness', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -620,14 +621,14 @@ export default function CollectionControls({
                     {thickness}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Compatibility
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.compatibility || ''}
                 onChange={(e) => handleFilterChange('compatibility', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -638,7 +639,7 @@ export default function CollectionControls({
                     {compatibility}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
@@ -859,7 +860,7 @@ export default function CollectionControls({
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Force Curves
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.hasForceCurves === undefined ? '' : activeFilters.hasForceCurves ? 'true' : 'false'}
                 onChange={(e) => handleFilterChange('hasForceCurves', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -867,14 +868,14 @@ export default function CollectionControls({
                 <option value="">All Switches</option>
                 <option value="true">With Force Curves</option>
                 <option value="false">Without Force Curves</option>
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Switch Scorecards
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.hasSwitchScores === undefined ? '' : activeFilters.hasSwitchScores ? 'true' : 'false'}
                 onChange={(e) => handleFilterChange('hasSwitchScores', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -882,14 +883,14 @@ export default function CollectionControls({
                 <option value="">All Switches</option>
                 <option value="true">With Scorecards</option>
                 <option value="false">Without Scorecards</option>
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Frankenswitch
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.frankenStatus || 'all'}
                 onChange={(e) => handleFilterChange('frankenStatus', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -897,14 +898,14 @@ export default function CollectionControls({
                 <option value="all">All Switches</option>
                 <option value="franken">Frankenswitches Only</option>
                 <option value="non-franken">Non-Franken Only</option>
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Personal Tags
               </label>
-              <select
+              <SearchableSelect
                 value={activeFilters.personalTag || ''}
                 onChange={(e) => handleFilterChange('personalTag', e.target.value)}
                 className="block w-full pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
@@ -915,7 +916,7 @@ export default function CollectionControls({
                     {tag}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </div>
 
             <div className="flex items-end">

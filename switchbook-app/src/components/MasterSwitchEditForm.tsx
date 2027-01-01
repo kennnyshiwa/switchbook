@@ -9,6 +9,7 @@ import { getMaterials } from '@/utils/materials';
 import { getStemShapes } from '@/utils/stemShapes';
 import { IMAGE_CONFIG } from '@/lib/image-config';
 import { apiErrorMessage, responseJsonBody } from '@/lib/client-api-error';
+import SearchableSelect from './SearchableSelect'
 
 interface SwitchImage {
   id: string;
@@ -483,7 +484,7 @@ export function MasterSwitchEditForm({ currentData, onSubmit, isSubmitting }: Ma
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Switch Type
             </label>
-            <select
+            <SearchableSelect
               {...register('type')}
               onChange={(e) => {
                 register('type').onChange(e);
@@ -498,14 +499,14 @@ export function MasterSwitchEditForm({ currentData, onSubmit, isSubmitting }: Ma
               <option value="SILENT_LINEAR">Silent Linear</option>
               <option value="SILENT_TACTILE">Silent Tactile</option>
               <option value="MOUSE">Mouse</option>
-            </select>
+            </SearchableSelect>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Technology
             </label>
-            <select
+            <SearchableSelect
               {...register('technology')}
               onChange={(e) => {
                 register('technology').onChange(e);
@@ -519,7 +520,7 @@ export function MasterSwitchEditForm({ currentData, onSubmit, isSubmitting }: Ma
               <option value="MAGNETIC">Magnetic</option>
               <option value="INDUCTIVE">Inductive</option>
               <option value="ELECTRO_CAPACITIVE">Electro Capacitive</option>
-            </select>
+            </SearchableSelect>
           </div>
 
           <div>
@@ -751,7 +752,7 @@ export function MasterSwitchEditForm({ currentData, onSubmit, isSubmitting }: Ma
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Click Type
             </label>
-            <select
+            <SearchableSelect
               {...register('clickType')}
               onChange={(e) => {
                 register('clickType').onChange(e);
@@ -763,7 +764,7 @@ export function MasterSwitchEditForm({ currentData, onSubmit, isSubmitting }: Ma
               <option value="CLICK_LEAF">Click Leaf</option>
               <option value="CLICK_BAR">Click Bar</option>
               <option value="CLICK_JACKET">Click Jacket</option>
-            </select>
+            </SearchableSelect>
           </div>
         )}
       </div>
@@ -776,7 +777,7 @@ export function MasterSwitchEditForm({ currentData, onSubmit, isSubmitting }: Ma
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Top Housing
             </label>
-            <select
+            <SearchableSelect
               {...register('topHousing')}
               onChange={(e) => {
                 register('topHousing').onChange(e);
@@ -790,14 +791,14 @@ export function MasterSwitchEditForm({ currentData, onSubmit, isSubmitting }: Ma
                   {material.name}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Bottom Housing
             </label>
-            <select
+            <SearchableSelect
               {...register('bottomHousing')}
               onChange={(e) => {
                 register('bottomHousing').onChange(e);
@@ -811,14 +812,14 @@ export function MasterSwitchEditForm({ currentData, onSubmit, isSubmitting }: Ma
                   {material.name}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Stem
             </label>
-            <select
+            <SearchableSelect
               {...register('stem')}
               onChange={(e) => {
                 register('stem').onChange(e);
@@ -832,7 +833,7 @@ export function MasterSwitchEditForm({ currentData, onSubmit, isSubmitting }: Ma
                   {material.name}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </div>
         </div>
         
@@ -890,7 +891,7 @@ export function MasterSwitchEditForm({ currentData, onSubmit, isSubmitting }: Ma
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Stem Shape
             </label>
-            <select
+            <SearchableSelect
               {...register('stemShape')}
               onChange={(e) => {
                 register('stemShape').onChange(e);
@@ -904,7 +905,7 @@ export function MasterSwitchEditForm({ currentData, onSubmit, isSubmitting }: Ma
                   {shape.name}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </div>
         </div>
       </div>
@@ -956,7 +957,7 @@ export function MasterSwitchEditForm({ currentData, onSubmit, isSubmitting }: Ma
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Magnetic Pole Orientation
               </label>
-              <select
+              <SearchableSelect
                 {...register('magnetOrientation')}
                 onChange={(e) => {
                   register('magnetOrientation').onChange(e);
@@ -967,14 +968,14 @@ export function MasterSwitchEditForm({ currentData, onSubmit, isSubmitting }: Ma
                 <option value="">Select orientation</option>
                 <option value="Horizontal">Horizontal</option>
                 <option value="Vertical">Vertical</option>
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Magnet Position
               </label>
-              <select
+              <SearchableSelect
                 {...register('magnetPosition')}
                 onChange={(e) => {
                   register('magnetPosition').onChange(e);
@@ -985,14 +986,14 @@ export function MasterSwitchEditForm({ currentData, onSubmit, isSubmitting }: Ma
                 <option value="">Select position</option>
                 <option value="Center">Center</option>
                 <option value="Off-Center">Off-Center</option>
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 PCB Thickness
               </label>
-              <select
+              <SearchableSelect
                 {...register('pcbThickness')}
                 onChange={(e) => {
                   register('pcbThickness').onChange(e);
@@ -1003,14 +1004,14 @@ export function MasterSwitchEditForm({ currentData, onSubmit, isSubmitting }: Ma
                 <option value="">Select thickness</option>
                 <option value="1.2mm">1.2mm</option>
                 <option value="1.6mm">1.6mm</option>
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Magnet Polarity
               </label>
-              <select
+              <SearchableSelect
                 {...register('magnetPolarity')}
                 onChange={(e) => {
                   register('magnetPolarity').onChange(e);
@@ -1021,7 +1022,7 @@ export function MasterSwitchEditForm({ currentData, onSubmit, isSubmitting }: Ma
                 <option value="">Select polarity</option>
                 <option value="North">North</option>
                 <option value="South">South</option>
-              </select>
+              </SearchableSelect>
             </div>
           </div>
         </div>

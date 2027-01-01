@@ -8,6 +8,7 @@ import { useState, useEffect } from 'react';
 import { getMaterials } from '@/utils/materials';
 import { getStemShapes } from '@/utils/stemShapes';
 import { IMAGE_CONFIG } from '@/lib/image-config';
+import SearchableSelect from './SearchableSelect'
 
 // Schema for master switch submission
 const masterSwitchSubmissionSchema = z.object({
@@ -271,7 +272,7 @@ export function MasterSwitchSubmissionForm({ onSubmit, isSubmitting }: MasterSwi
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Switch Type
             </label>
-            <select
+            <SearchableSelect
               {...register('type')}
               className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 placeholder-gray-400 dark:placeholder-gray-500"
             >
@@ -282,14 +283,14 @@ export function MasterSwitchSubmissionForm({ onSubmit, isSubmitting }: MasterSwi
               <option value="SILENT_LINEAR">Silent Linear</option>
               <option value="SILENT_TACTILE">Silent Tactile</option>
               <option value="MOUSE">Mouse</option>
-            </select>
+            </SearchableSelect>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Technology
             </label>
-            <select
+            <SearchableSelect
               {...register('technology')}
               className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 placeholder-gray-400 dark:placeholder-gray-500"
             >
@@ -299,7 +300,7 @@ export function MasterSwitchSubmissionForm({ onSubmit, isSubmitting }: MasterSwi
               <option value="MAGNETIC">Magnetic</option>
               <option value="INDUCTIVE">Inductive</option>
               <option value="ELECTRO_CAPACITIVE">Electro Capacitive</option>
-            </select>
+            </SearchableSelect>
           </div>
 
           <div>
@@ -482,7 +483,7 @@ export function MasterSwitchSubmissionForm({ onSubmit, isSubmitting }: MasterSwi
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Click Type
             </label>
-            <select
+            <SearchableSelect
               {...register('clickType')}
               className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2"
             >
@@ -490,7 +491,7 @@ export function MasterSwitchSubmissionForm({ onSubmit, isSubmitting }: MasterSwi
               <option value="CLICK_LEAF">Click Leaf</option>
               <option value="CLICK_BAR">Click Bar</option>
               <option value="CLICK_JACKET">Click Jacket</option>
-            </select>
+            </SearchableSelect>
           </div>
         )}
       </div>
@@ -504,7 +505,7 @@ export function MasterSwitchSubmissionForm({ onSubmit, isSubmitting }: MasterSwi
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Top Housing
             </label>
-            <select
+            <SearchableSelect
               {...register('topHousing')}
               className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2"
             >
@@ -514,14 +515,14 @@ export function MasterSwitchSubmissionForm({ onSubmit, isSubmitting }: MasterSwi
                   {material.name}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Bottom Housing
             </label>
-            <select
+            <SearchableSelect
               {...register('bottomHousing')}
               className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2"
             >
@@ -531,14 +532,14 @@ export function MasterSwitchSubmissionForm({ onSubmit, isSubmitting }: MasterSwi
                   {material.name}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Stem
             </label>
-            <select
+            <SearchableSelect
               {...register('stem')}
               className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2"
             >
@@ -548,7 +549,7 @@ export function MasterSwitchSubmissionForm({ onSubmit, isSubmitting }: MasterSwi
                   {material.name}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </div>
         </div>
         
@@ -594,7 +595,7 @@ export function MasterSwitchSubmissionForm({ onSubmit, isSubmitting }: MasterSwi
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Stem Shape
             </label>
-            <select
+            <SearchableSelect
               {...register('stemShape')}
               className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2"
             >
@@ -604,7 +605,7 @@ export function MasterSwitchSubmissionForm({ onSubmit, isSubmitting }: MasterSwi
                   {shape.name}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </div>
         </div>
       </div>
@@ -648,56 +649,56 @@ export function MasterSwitchSubmissionForm({ onSubmit, isSubmitting }: MasterSwi
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Magnetic Pole Orientation
               </label>
-              <select
+              <SearchableSelect
                 {...register('magnetOrientation')}
                 className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 placeholder-gray-400 dark:placeholder-gray-500"
               >
                 <option value="">Select orientation</option>
                 <option value="Horizontal">Horizontal</option>
                 <option value="Vertical">Vertical</option>
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Magnet Position
               </label>
-              <select
+              <SearchableSelect
                 {...register('magnetPosition')}
                 className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 placeholder-gray-400 dark:placeholder-gray-500"
               >
                 <option value="">Select position</option>
                 <option value="Center">Center</option>
                 <option value="Off-Center">Off-Center</option>
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 PCB Thickness
               </label>
-              <select
+              <SearchableSelect
                 {...register('pcbThickness')}
                 className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 placeholder-gray-400 dark:placeholder-gray-500"
               >
                 <option value="">Select thickness</option>
                 <option value="1.2mm">1.2mm</option>
                 <option value="1.6mm">1.6mm</option>
-              </select>
+              </SearchableSelect>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Magnet Polarity
               </label>
-              <select
+              <SearchableSelect
                 {...register('magnetPolarity')}
                 className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2 placeholder-gray-400 dark:placeholder-gray-500"
               >
                 <option value="">Select polarity</option>
                 <option value="North">North</option>
                 <option value="South">South</option>
-              </select>
+              </SearchableSelect>
             </div>
           </div>
         </div>

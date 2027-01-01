@@ -161,10 +161,10 @@ export default function TagsInputWithAutocomplete({
       {showSuggestions && (
         <div
           ref={suggestionsRef}
-          className="absolute z-10 w-full mt-1 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-lg max-h-48 overflow-auto"
+          className="absolute z-10 w-full mt-1 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-lg max-h-48 overflow-auto" tabIndex={-1}
         >
           {filteredSuggestions.map((suggestion, index) => (
-            <button
+            <button tabIndex={-1}
               key={suggestion}
               type="button"
               onMouseDown={(e) => {

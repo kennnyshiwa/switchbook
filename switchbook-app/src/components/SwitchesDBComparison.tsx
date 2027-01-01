@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { XMarkIcon } from '@heroicons/react/24/outline'
+import SearchableSelect from './SearchableSelect'
 
 interface SwitchesDBComparisonProps {
   selectedSwitches: Array<{
@@ -98,7 +99,7 @@ export default function SwitchesDBComparison({ selectedSwitches, onClose }: Swit
             {selectedSwitches.map(sw => (
               <div key={sw.id} className="text-xs bg-gray-100 dark:bg-gray-700 rounded px-2 py-1 flex items-center gap-1">
                 <span className="text-gray-700 dark:text-gray-300">{sw.name}:</span>
-                <select
+                <SearchableSelect
                   value={switchSources[sw.id] || 'TG'}
                   onChange={(e) => handleSourceChange(sw.id, e.target.value)}
                   className="bg-white dark:bg-gray-800 border-0 text-gray-900 dark:text-white focus:ring-0 text-xs cursor-pointer rounded px-1"
@@ -106,7 +107,7 @@ export default function SwitchesDBComparison({ selectedSwitches, onClose }: Swit
                   <option value="TG" className="bg-white dark:bg-gray-800">ThereminGoat</option>
                   <option value="HT" className="bg-white dark:bg-gray-800">Haata</option>
                   <option value="BP" className="bg-white dark:bg-gray-800">BluePylons</option>
-                </select>
+                </SearchableSelect>
               </div>
             ))}
           </div>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import SearchableSelect from '../SearchableSelect'
 
 interface User {
   id: string
@@ -107,7 +108,7 @@ export default function MergeAccountsModal({
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Source Account (will be deleted)
                 </label>
-                <select
+                <SearchableSelect
                   value={sourceUserId}
                   onChange={(e) => setSourceUserId(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -119,14 +120,14 @@ export default function MergeAccountsModal({
                       {user.username} ({user.email}) - {user._count.switches} switches
                     </option>
                   ))}
-                </select>
+                </SearchableSelect>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Target Account (will receive all data)
                 </label>
-                <select
+                <SearchableSelect
                   value={targetUserId}
                   onChange={(e) => setTargetUserId(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -138,7 +139,7 @@ export default function MergeAccountsModal({
                       {user.username} ({user.email}) - {user._count.switches} switches
                     </option>
                   ))}
-                </select>
+                </SearchableSelect>
               </div>
 
               {sourceUserId && targetUserId && sourceUserId !== targetUserId && (

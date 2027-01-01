@@ -16,6 +16,7 @@ import {
   flexRender,
   ColumnOrderState,
 } from '@tanstack/react-table'
+import SearchableSelect from '@/components/SearchableSelect'
 
 interface EditableSwitchData {
   id: string
@@ -210,7 +211,7 @@ const EditableCell = memo(({
   return (
     <div className="relative">
       {options.length > 0 ? (
-        <select
+        <SearchableSelect
           value={localValue || ''}
           onChange={(e) => handleChange(e.target.value)}
           className={`w-full px-2 py-1 text-sm border rounded focus:outline-none focus:ring-1 ${
@@ -225,7 +226,7 @@ const EditableCell = memo(({
               {option.label}
             </option>
           ))}
-        </select>
+        </SearchableSelect>
       ) : (
         <input
           type={type}
@@ -270,9 +271,9 @@ const EditableCell = memo(({
       
       {/* Manufacturer autocomplete dropdown */}
       {field === 'manufacturer' && showSuggestions && (
-        <div className="absolute z-10 top-full left-0 right-0 mt-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md shadow-lg max-h-48 overflow-auto">
+        <div tabIndex={-1} className="absolute z-10 top-full left-0 right-0 mt-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md shadow-lg max-h-48 overflow-auto">
           {suggestions.map((suggestion, index) => (
-            <button
+            <button tabIndex={-1}
               key={suggestion.id}
               type="button"
               onClick={() => selectSuggestion(suggestion.name)}
@@ -284,7 +285,7 @@ const EditableCell = memo(({
             </button>
           ))}
           {localValue && !submittedManufacturers?.has(localValue) && !manufacturers.some(m => m.name === localValue) && (
-            <button
+            <button tabIndex={-1}
               type="button"
               onClick={() => onManufacturerSubmitted?.(localValue)}
               className="w-full text-left px-3 py-2 text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 border-t border-gray-200 dark:border-gray-700"
@@ -412,9 +413,9 @@ const TagsEditableCell = memo(({
       </div>
       
       {showSuggestions && (
-        <div className="absolute z-20 w-full mt-1 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-lg max-h-48 overflow-auto">
+        <div tabIndex={-1} className="absolute z-20 w-full mt-1 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-lg max-h-48 overflow-auto">
           {filteredSuggestions.map((suggestion, index) => (
-            <button
+            <button tabIndex={-1}
               key={suggestion}
               type="button"
               onClick={() => addTag(suggestion)}
@@ -855,7 +856,7 @@ export default function BulkEditPage() {
         header: 'Type',
         size: 120,
         cell: ({ row }) => (
-          <select
+          <SearchableSelect
             value={row.original.type || ''}
             onChange={(e) => updateSwitch(row.original.id, 'type', e.target.value)}
             className="w-full px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
@@ -867,7 +868,7 @@ export default function BulkEditPage() {
             <option value="SILENT_LINEAR">Silent Linear</option>
             <option value="SILENT_TACTILE">Silent Tactile</option>
             <option value="MOUSE">Mouse</option>
-          </select>
+          </SearchableSelect>
         ),
       },
       {
@@ -876,7 +877,7 @@ export default function BulkEditPage() {
         header: 'Technology',
         size: 130,
         cell: ({ row }) => (
-          <select
+          <SearchableSelect
             value={row.original.technology || ''}
             onChange={(e) => updateSwitch(row.original.id, 'technology', e.target.value)}
             className="w-full px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
@@ -887,7 +888,7 @@ export default function BulkEditPage() {
             <option value="MAGNETIC">Magnetic</option>
             <option value="INDUCTIVE">Inductive</option>
             <option value="ELECTRO_CAPACITIVE">Electro Capacitive</option>
-          </select>
+          </SearchableSelect>
         ),
       },
       {
@@ -1090,7 +1091,7 @@ export default function BulkEditPage() {
         cell: ({ row }) => {
           const isVisible = row.original.type === 'CLICKY'
           return isVisible ? (
-            <select
+            <SearchableSelect
               value={row.original.clickType || ''}
               onChange={(e) => updateSwitch(row.original.id, 'clickType', e.target.value)}
               className="w-full px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
@@ -1099,7 +1100,7 @@ export default function BulkEditPage() {
               <option value="CLICK_LEAF">Click Leaf</option>
               <option value="CLICK_BAR">Click Bar</option>
               <option value="CLICK_JACKET">Click Jacket</option>
-            </select>
+            </SearchableSelect>
           ) : null
         },
       })
@@ -1319,7 +1320,7 @@ export default function BulkEditPage() {
           cell: ({ row }) => {
             const isVisible = row.original.technology === 'MAGNETIC'
             return isVisible ? (
-              <select
+              <SearchableSelect
                 value={row.original.magnetOrientation || ''}
                 onChange={(e) => updateSwitch(row.original.id, 'magnetOrientation', e.target.value)}
                 className="w-full px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
@@ -1327,7 +1328,7 @@ export default function BulkEditPage() {
                 <option value="">-</option>
                 <option value="Horizontal">Horizontal</option>
                 <option value="Vertical">Vertical</option>
-              </select>
+              </SearchableSelect>
             ) : null
           },
         },
@@ -1339,7 +1340,7 @@ export default function BulkEditPage() {
           cell: ({ row }) => {
             const isVisible = row.original.technology === 'MAGNETIC'
             return isVisible ? (
-              <select
+              <SearchableSelect
                 value={row.original.magnetPosition || ''}
                 onChange={(e) => updateSwitch(row.original.id, 'magnetPosition', e.target.value)}
                 className="w-full px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
@@ -1347,7 +1348,7 @@ export default function BulkEditPage() {
                 <option value="">-</option>
                 <option value="Center">Center</option>
                 <option value="Off-Center">Off-Center</option>
-              </select>
+              </SearchableSelect>
             ) : null
           },
         },
@@ -1359,7 +1360,7 @@ export default function BulkEditPage() {
           cell: ({ row }) => {
             const isVisible = row.original.technology === 'MAGNETIC'
             return isVisible ? (
-              <select
+              <SearchableSelect
                 value={row.original.magnetPolarity || ''}
                 onChange={(e) => updateSwitch(row.original.id, 'magnetPolarity', e.target.value)}
                 className="w-full px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
@@ -1367,7 +1368,7 @@ export default function BulkEditPage() {
                 <option value="">-</option>
                 <option value="North">North</option>
                 <option value="South">South</option>
-              </select>
+              </SearchableSelect>
             ) : null
           },
         },
@@ -1442,7 +1443,7 @@ export default function BulkEditPage() {
           cell: ({ row }) => {
             const isVisible = row.original.technology === 'MAGNETIC'
             return isVisible ? (
-              <select
+              <SearchableSelect
                 value={row.original.pcbThickness || ''}
                 onChange={(e) => updateSwitch(row.original.id, 'pcbThickness', e.target.value)}
                 className="w-full px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
@@ -1450,7 +1451,7 @@ export default function BulkEditPage() {
                 <option value="">-</option>
                 <option value="1.2mm">1.2mm</option>
                 <option value="1.6mm">1.6mm</option>
-              </select>
+              </SearchableSelect>
             ) : null
           },
         },
