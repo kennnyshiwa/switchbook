@@ -55,16 +55,24 @@ export async function POST(
       )
     }
 
-    // Update submission status
-    const updatedSubmission = await prisma.masterSwitch.update({
-      where: { id },
-      data: {
-        status: MasterSwitchStatus.REJECTED,
-        rejectionReason: reason,
-        approvedById: session.user.id,
-        approvedAt: new Date(),
-      }
-    })
+    // Update submission status and unlink collection switches that point at it,
+    // so they become normal editable personal switches instead of staying tied
+    // to a rejected master.
+    const [updatedSubmission] = await prisma.$transaction([
+      prisma.masterSwitch.update({
+        where: { id },
+        data: {
+          status: MasterSwitchStatus.REJECTED,
+          rejectionReason: reason,
+          approvedById: session.user.id,
+          approvedAt: new Date(),
+        }
+      }),
+      prisma.switch.updateMany({
+        where: { masterSwitchId: id },
+        data: { masterSwitchId: null, masterSwitchVersion: null },
+      }),
+    ])
     await resolvePartnerSubmission(id, 'REJECTED', reason)
 
     // Create notification for submitter

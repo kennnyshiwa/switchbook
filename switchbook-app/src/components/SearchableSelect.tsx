@@ -15,6 +15,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
   type SelectHTMLAttributes,
+  forwardRef,
 } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -48,10 +49,17 @@ function collectOptions(children: ReactNode, out: Option[] = []): Option[] {
  * visible control is an ARIA combobox: focus always stays in the text input, so
  * typing and Backspace always edit the search text, even after arrowing down.
  */
-export default function SearchableSelect(props: SelectHTMLAttributes<HTMLSelectElement>) {
+const SearchableSelect = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(function SearchableSelect(props, forwardedRef) {
   const { children, className, style, value, defaultValue, onChange, disabled, id, ...rest } = props
   const options = useMemo(() => collectOptions(children), [children])
   const selectRef = useRef<HTMLSelectElement>(null)
+  // react-hook-form's register() passes its ref here; it must reach the real
+  // <select>, because RHF reads the submitted value from that element.
+  const setSelectRef = (el: HTMLSelectElement | null) => {
+    selectRef.current = el
+    if (typeof forwardedRef === 'function') forwardedRef(el)
+    else if (forwardedRef) forwardedRef.current = el
+  }
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -124,6 +132,24 @@ export default function SearchableSelect(props: SelectHTMLAttributes<HTMLSelectE
     }
   }, [open, updatePosition])
 
+  // If the user typed a search and leaves without pressing Enter, keep the
+  // highlighted match (or the first match) instead of silently dropping it.
+  const pendingRef = useRef<{ open: boolean; edited: boolean; query: string; pick: Option | undefined }>({ open: false, edited: false, query: '', pick: undefined })
+  pendingRef.current = {
+    open,
+    edited,
+    query,
+    pick: active >= 0 && filtered[active] ? filtered[active] : filtered.find(o => !o.disabled),
+  }
+  const commitPending = () => {
+    const p = pendingRef.current
+    if (p.open && p.edited && p.query.trim() && p.pick && !p.pick.disabled) {
+      commit(p.pick)
+      return true
+    }
+    return false
+  }
+
   const close = useCallback(() => {
     setOpen(false)
     setEdited(false)
@@ -135,7 +161,8 @@ export default function SearchableSelect(props: SelectHTMLAttributes<HTMLSelectE
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node
       if (wrapperRef.current?.contains(t) || listRef.current?.contains(t)) return
-      close()
+      // Clicking elsewhere after typing accepts the highlighted match, like Enter and Tab.
+      if (!commitPending()) close()
     }
     document.addEventListener('mousedown', onDown)
     return () => document.removeEventListener('mousedown', onDown)
@@ -281,7 +308,7 @@ export default function SearchableSelect(props: SelectHTMLAttributes<HTMLSelectE
     <div ref={wrapperRef} className="relative" style={style}>
       <select
         {...rest}
-        ref={selectRef}
+        ref={setSelectRef}
         value={value}
         defaultValue={defaultValue}
         onChange={onChange}
@@ -318,7 +345,8 @@ export default function SearchableSelect(props: SelectHTMLAttributes<HTMLSelectE
         onBlur={e => {
           const next = e.relatedTarget as Node | null
           if (next && (wrapperRef.current?.contains(next) || listRef.current?.contains(next))) return
-          close()
+          // Tabbing away after typing accepts the highlighted match, like Enter.
+          if (!commitPending()) close()
         }}
         onKeyDown={onKeyDown}
         className={(className ?? '') + ' cursor-text'}
@@ -387,4 +415,6 @@ export default function SearchableSelect(props: SelectHTMLAttributes<HTMLSelectE
       )}
     </div>
   )
-}
+})
+
+export default SearchableSelect

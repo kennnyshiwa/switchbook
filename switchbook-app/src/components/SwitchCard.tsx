@@ -86,7 +86,8 @@ function SwitchCard({ switch: switchItem, onDelete, onEdit, showForceCurves, for
       
       <div className="p-4">
         <div className="flex justify-between items-start mb-2">
-          <div className="flex-1 pr-2">
+          {/* min-w-0 lets long unbroken names (e.g. a pasted URL) wrap instead of pushing the edit buttons out of the card. */}
+          <div className="min-w-0 flex-1 pr-2 [overflow-wrap:anywhere]">
             {!switchItem.name && switchItem.chineseName ? (
               <>
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
@@ -126,7 +127,7 @@ function SwitchCard({ switch: switchItem, onDelete, onEdit, showForceCurves, for
               </>
             )}
           </div>
-          <div className="flex items-center space-x-2">
+          <div className="flex shrink-0 items-center space-x-2">
             <SwitchShareButton 
               switchId={switchItem.id}
               shareableId={switchItem.shareableId}
